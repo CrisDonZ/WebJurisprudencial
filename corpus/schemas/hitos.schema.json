@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quien-firma-responde/schemas/hitos.schema.json",
+  "title": "Sentencias hito (tipología de López Medina)",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "tipo", "titulo", "texto", "providencias"],
+    "properties": {
+      "id": { "type": "string", "pattern": "^hito-[a-z-]+$" },
+      "tipo": { "enum": ["fundadora", "consolidadora", "reconceptualizadora", "ruptura", "dominante"] },
+      "titulo": { "$ref": "_comun.schema.json#/$defs/texto" },
+      "texto": { "$ref": "_comun.schema.json#/$defs/texto" },
+      "providencias": { "type": "array", "items": { "$ref": "_comun.schema.json#/$defs/idProvidencia" }, "uniqueItems": true }
+    }
+  }
+}

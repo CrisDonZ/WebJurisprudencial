@@ -1,0 +1,35 @@
+# Todo el proyecto en local con Docker:
+#   docker compose up --build        → sitio en http://localhost:8080 · API en http://localhost:8000
+#   docker compose down              → detener
+# Requisito: backend/.env con GEMINI_API_KEY (copia de backend/.env.example).
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: quien-firma-responde/api
+    env_file: backend/.env
+    environment:
+      # El sitio en Docker se sirve en :8080; se deja :4321 para `npm run dev`.
+      ALLOWED_ORIGINS: http://localhost:8080,http://localhost:4321
+      # Sin proxy delante: el límite por IP usa la IP del socket e ignora X-Forwarded-For (SEG-01).
+      PROXIES_DE_CONFIANZA: "0"
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        # El navegador del visitante llama a la API: va la URL pública, no el nombre del servicio.
+        PUBLIC_API_URL: http://localhost:8000
+    image: quien-firma-responde/web
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

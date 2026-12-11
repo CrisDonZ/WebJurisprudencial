@@ -1,0 +1,18 @@
+# El contexto de las imágenes es la raíz del repositorio (ambas necesitan corpus/).
+# Nada de secretos, dependencias locales ni artefactos de compilación.
+.git
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+frontend/dist
+frontend/.astro
+docs/
+scripts/
+.vscode/
+*.md
+!corpus/textos/*.md
+!corpus/README.md

@@ -1,0 +1,54 @@
+---
+import '../styles/global.css';
+import Personajes from '../components/Personajes.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import NavPrincipal from '../components/NavPrincipal.astro';
+import { getCorpus } from '../lib/corpus';
+import { ruta } from '../lib/formato';
+
+interface Props {
+  /** Título de la página; se le agrega el nombre del sitio. Vacío en la portada. */
+  titulo?: string;
+  descripcion: string;
+  /** Familias extra de Google Fonts para esta página, en formato css2 (ej. "Chakra+Petch:wght@600;700"). */
+  fuentes?: string;
+}
+
+const { titulo, descripcion, fuentes } = Astro.props;
+const { linea } = getCorpus();
+const tituloCompleto = titulo ? `${titulo} · ${linea.titulo_corto}` : linea.titulo_corto;
+const tienePortada = Astro.slots.has('portada');
+const canonica =Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="color-scheme" content="light dark" />
+    {canonica && <link rel="canonical" href={canonica} />}
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:locale" content="es_CO" />
+    <link rel="icon" type="image/svg+xml" href={ruta('/favicon.svg')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans:wght@400;500;600;700${fuentes ? `&family=${fuentes}` : ''}&display=swap`} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <Personajes />
+    <Header />
+    <!-- La portada (solo en Inicio) va antes de la barra de navegación, que se monta sobre su borde. -->
+    <slot name="portada" />
+    <NavPrincipal arriba={tienePortada ? 'transparent' : 'var(--negro)'} />
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

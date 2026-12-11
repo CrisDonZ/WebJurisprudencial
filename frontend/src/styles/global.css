@@ -1,0 +1,310 @@
+/* =====================================================================
+   Quien firma, responde · estilos globales
+   Sistema visual del diseño de Figma "PaginaJuris". Tipografía (como
+   removebackgroundnoise.app): títulos en Archivo ancha (wdth 125) y en
+   mayúsculas; texto en IBM Plex Sans.
+   bandas negras (#121212 / #171717), grises neutros y acento violeta
+   #6336da. Los colores pastel por sección se conservan en el interior
+   de las páginas.
+   Los estilos de cada sección viven en su página o componente.
+   ===================================================================== */
+
+/* ---------- Tokens (diseño de Figma; modo oscuro con light-dark()) ---------- */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #121212);
+  --ink: light-dark(#171717, #efefef);
+  --mut: light-dark(#505050, #a3a3a3);
+  --line: light-dark(#dddddd, #333333);
+  --soft: light-dark(#f6f6f6, #1c1c1c);
+  --card: light-dark(#ffffff, #1e1e1e);
+  /* Bandas negras del diseño */
+  --negro: #121212;
+  --negro2: #171717;
+  --gris-borde: #6a6a6a;
+  --lila: #d9d0ff;
+  /* Fondo de las cabeceras de La línea, Sentencias, Cartilla y Juego. */
+  --morado-claro: #efeaff;
+  --vio: #6336da;
+  --teal: #2ec4b6;
+  --tealD: #13998d;
+  --coral: #ff6b6b;
+  --sun: #ffd23f;
+  /* Tinta fija para texto sobre fondos pastel (no cambia con el tema). */
+  --tinta: #171717;
+  /* Violeta para texto sobre el fondo de la página (legible en ambos temas). */
+  --vioTxt: light-dark(#6336da, #b9a8ff);
+  --sh: 0 6px 24px rgba(0, 0, 0, 0.08);
+  --font: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-display: 'Archivo', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --tactil: 44px;
+  /* Alto de la barra de navegación flotante; la mitad se monta sobre la sección de abajo. */
+  --nav-alto: 44px;
+  --gutter: max(5vw, 16px);
+  --ancho: 1180px;
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; min-width: 0; }
+
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.6 var(--font);
+  overflow-x: clip;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin: 0 0 0.45em;
+}
+/* Títulos grandes: Archivo ancha, en mayúsculas y apretada. */
+h1, h2 { font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.025em; line-height: 1.04; hyphens: auto; overflow-wrap: break-word; }
+h2 { font-size: clamp(22px, 2.6vw, 30px); }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0 0 1em; max-width: 68ch; }
+a { color: var(--vioTxt); }
+
+/* El atributo hidden siempre gana (las tarjetas y filas usan display:flex/grid). */
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 3px solid var(--vio); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- Utilidades ---------- */
+.band { padding: clamp(34px, 5vw, 64px) var(--gutter); }
+.wrap { max-width: var(--ancho); margin: 0 auto; }
+.small { font-size: 14.5px; color: var(--mut); }
+.scroll { overflow-x: auto; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute; left: 16px; top: -60px; z-index: 100;
+  padding: 10px 16px; border-radius: 999px;
+  background: var(--ink); color: var(--bg);
+  font: 600 15px var(--font); text-decoration: none;
+}
+.skip-link:focus { top: 10px; }
+
+/* ---------- Botones ---------- */
+/* Botones del diseño: radio 9 px, negrita 14 px, flecha opcional. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: var(--tactil); padding: 0 16px; border-radius: 9px;
+  background: var(--vio); color: #fff;
+  text-decoration: none; font: 700 14px var(--font);
+  border: 1px solid transparent; cursor: pointer;
+  transition: filter 0.15s, background-color 0.15s;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn.alt { background: var(--card); color: var(--ink); border-color: #a6a6a6; }
+.btn.alt:hover { filter: none; background: var(--soft); }
+/* Variante sobre fondo negro (portada). */
+.btn.ghost { background: transparent; color: #fff; border-color: #a3a3a3; }
+.btn.ghost:hover { filter: none; background: rgba(255, 255, 255, 0.08); }
+.btn img { flex: none; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+/* Antetítulo en mayúsculas del diseño ("EXPLORA EL PROYECTO"). */
+.eyebrow { display: block; font: 700 11px/16px var(--font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mut); margin: 0 0 8px; }
+
+/* ---------- Chips de filtro ---------- */
+.gtools { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; }
+.chip {
+  min-height: var(--tactil); padding: 6px 14px; border-radius: 999px;
+  border: 0; background: var(--soft); color: var(--ink);
+  font: 500 14.5px var(--font); cursor: pointer;
+}
+.chip[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+
+/* ---------- Cabecera de color de cada página ---------- */
+/* Cabecera de cada página: más alta; arriba suma la mitad de la barra que se le monta encima. */
+.phead {
+  --phead-abajo: clamp(64px, 8vw, 120px);
+  position: relative; overflow: hidden;
+  padding: calc(clamp(64px, 8vw, 120px) + var(--nav-alto) / 2) var(--gutter) var(--phead-abajo);
+  color: var(--tinta);
+}
+/* El texto ocupa la mitad izquierda y queda por encima de la foto. */
+.phead .wrap > div { position: relative; z-index: 1; max-width: min(620px, 50%); }
+.phead h1 { font-size: clamp(22px, 3vw, 34px); margin: 0 0 0.4em; }
+.phead p { margin: 0; font-size: 16px; }
+/* Foto de la cabecera: ocupa toda la altura de la banda, pegada al borde derecho, y se
+   funde con el color de fondo hacia el título (máscara: transparente → opaca). Como va en
+   posición absoluta no reserva espacio ni desplaza nada (sin CLS). */
+.phead-foto {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 54%;
+  margin: 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 22%, #000 48%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 22%, #000 48%);
+}
+.phead-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Cabecera por defecto: morado claro, igual en ambos temas (el texto va siempre en tinta oscura). */
+.phead.blanca { background: var(--morado-claro); color: var(--tinta); }
+/* Tableta angosta y celular: la foto pasa debajo del texto, a todo el ancho y hasta el borde
+   inferior de la banda, fundiéndose hacia arriba con el fondo. */
+@media (max-width: 720px) {
+  .phead .wrap > div { max-width: none; }
+  .phead-foto {
+    position: relative; width: auto; height: 260px;
+    margin: 24px calc(-1 * var(--gutter)) calc(-1 * var(--phead-abajo));
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.6) 30%, #000 60%);
+    mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.6) 30%, #000 60%);
+  }
+}
+
+/* Entrada de la foto: difuminado (blur → nítido) con un leve fundido de opacidad.
+   El script de PageHead.astro pone .foto-lista cuando la imagen está decodificada y a la
+   vista, con --retraso para arrancar ~200 ms después de la línea del título. La animación
+   usa fill-mode backwards: al terminar no queda ni filter ni transform (vuelven a none).
+   Solo se oculta con JS y sin movimiento reducido; si el script no llegara a correr, la red
+   de seguridad (foto-seguro) la muestra a los 4 s. */
+@keyframes enfocar {
+  from { opacity: 0; filter: blur(16px); transform: scale(1.08); }
+  to { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+@keyframes foto-seguro { to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  html.js .phead-foto:not(.foto-lista) img {
+    opacity: 0;
+    animation: foto-seguro 0.01s 4s forwards;
+  }
+  html.js .phead-foto.foto-lista img {
+    animation: enfocar 1.4s cubic-bezier(0.22, 1, 0.36, 1) var(--retraso, 0ms) backwards;
+  }
+  html.js .phead-foto.foto-lista:not(.foto-hecha) img { will-change: opacity, filter, transform; }
+}
+
+/* ---------- Tablas ---------- */
+table.t { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+table.t th, table.t td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.t th { font-size: 14px; color: var(--mut); font-weight: 700; }
+table.t td:first-child { font-weight: 700; }
+
+/* En celular la tabla se apila en tarjetas; cada celda muestra su encabezado (data-l). */
+@media (max-width: 600px) {
+  table { font-size: 14px; }
+  .stack thead { display: none; }
+  .stack tr { display: grid; padding-block: 10px; border-bottom: 1px solid var(--line); }
+  .stack td { display: flow-root; border: 0 !important; padding: 3px 0 !important; padding-inline-start: 8.5em !important; text-align: start; }
+  .stack td::before { content: attr(data-l); float: inline-start; width: 8em; margin-inline-start: -8.5em; white-space: normal; font-weight: 700; color: var(--mut); }
+  .stack td:empty { display: none; }
+}
+
+/* ---------- Gráficas (Observable Plot) ----------
+   Roles de color compartidos por todas las gráficas. Paletas validadas con
+   validate_palette.js (skill de dataviz) en claro y en oscuro.
+   Ver src/lib/plot.ts: las gráficas se dibujan con comodines que apuntan aquí. */
+:root {
+  --viz-jueces: #6336da;
+  --viz-abogados: #eb6834;
+  --viz-colombia: #1baf7a;
+  --viz-extranjera: #2a78d6;
+  --viz-tinta: var(--ink);
+  --viz-sobre-jueces: #ffffff;
+  --viz-sobre-abogados: #171717;
+  --viz-sobre-colombia: #171717;
+  --viz-sobre-extranjera: #ffffff;
+  /* Divergente: polo A frío, intermedio neutro, polo B cálido (fondos muy suaves). */
+  --viz-zona-a: #e8f0fb;
+  --viz-zona-media: #f3f3f3;
+  --viz-zona-b: #fcebea;
+  --viz-superficie: var(--card);
+  --viz-guia: #e6e6e6;
+  /* Secuencial violeta: claro → oscuro = menos → más severo. */
+  --viz-seq-1: #d9d0ff; --viz-seq-2: #c4b5f3; --viz-seq-3: #b09be7; --viz-seq-4: #9a82da;
+  --viz-seq-5: #8569ce; --viz-seq-6: #6e50c1; --viz-seq-7: #5638b5; --viz-seq-8: #3b1fa8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme='light'])) {
+    --viz-jueces: #8e7bf0;
+    --viz-abogados: #d95926;
+    --viz-sobre-jueces: #171717;
+    --viz-sobre-abogados: #171717;
+    --viz-zona-a: #1b2433;
+    --viz-zona-media: #232323;
+    --viz-zona-b: #33201f;
+    --viz-guia: #2e2e2e;
+    /* En oscuro "más" es más claro (más contraste con la superficie). */
+    --viz-seq-1: #3d2b85; --viz-seq-2: #523f95; --viz-seq-3: #6754a6; --viz-seq-4: #7c69b6;
+    --viz-seq-5: #907fc7; --viz-seq-6: #a595d8; --viz-seq-7: #baacea; --viz-seq-8: #cfc4fb;
+  }
+}
+:root[data-theme='dark'] {
+  --viz-jueces: #8e7bf0;
+  --viz-abogados: #d95926;
+  --viz-sobre-jueces: #171717;
+  --viz-sobre-abogados: #171717;
+  --viz-zona-a: #1b2433;
+  --viz-zona-media: #232323;
+  --viz-zona-b: #33201f;
+  --viz-guia: #2e2e2e;
+  --viz-seq-1: #3d2b85; --viz-seq-2: #523f95; --viz-seq-3: #6754a6; --viz-seq-4: #7c69b6;
+  --viz-seq-5: #907fc7; --viz-seq-6: #a595d8; --viz-seq-7: #baacea; --viz-seq-8: #cfc4fb;
+}
+.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.leyenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font: 500 13px/1.4 var(--font); color: var(--mut); }
+.leyenda li { display: inline-flex; align-items: center; gap: 7px; }
+.lienzo { color: var(--mut); }
+.lienzo svg { display: block; width: 100%; height: auto; font-variant-numeric: tabular-nums; }
+.lienzo a:focus-visible { outline: none; }
+.lienzo a:focus-visible circle, .lienzo a:focus-visible rect { stroke: var(--ink); stroke-width: 3; }
+
+/* ---------- Revelado de líneas (efecto de removebackgroundnoise.app) ----------
+   Cada línea es una "ventana" (overflow: hidden) y su texto sube desde abajo.
+   Uso: <span class="linea"><span style="--i:1">Texto</span></span> (--i = orden de la línea). */
+@keyframes linea-revelar {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+.linea {
+  display: block; overflow: hidden;
+  /* Holgura para tildes de mayúsculas (Í, É) que sobresalen por arriba. */
+  padding-top: 0.14em; margin-top: -0.14em;
+}
+.linea > span {
+  display: block;
+  transform: translateY(110%);
+  animation: linea-revelar 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(0.15s * var(--i, 1));
+}
+@media (prefers-reduced-motion: reduce) {
+  .linea > span { transform: none; }
+}
+
+/* ---------- Revelado al hacer scroll (efecto de designcrafter.co) ----------
+   Copia su animación "enter-up": opacidad 0 → 1 y subida de 48 px, 0,9 s con
+   cubic-bezier(.22, 1, .36, 1), escalonado de 120 ms. Lo activa src/lib/revelar.ts
+   con IntersectionObserver (rootMargin "0px 0px -10% 0px"), que pone .revelado y
+   --retraso. Solo se oculta con JS (html.js) y sin movimiento reducido: sin JS o
+   con prefers-reduced-motion todo se ve desde el principio.
+   Usa la propiedad translate para no pisar los transform de cada componente. */
+@keyframes entrar-arriba {
+  from { opacity: 0; translate: 0 48px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-revelar]:not(.revelado) { opacity: 0; }
+  html.js [data-revelar].revelado { animation: entrar-arriba 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--retraso, 0ms) both; }
+}

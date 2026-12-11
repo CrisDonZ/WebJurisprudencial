@@ -1,0 +1,31 @@
+{
+  "id": "linea",
+  "titulo": "La responsabilidad procesal y disciplinaria frente al uso indebido de la inteligencia artificial en el marco del derecho colombiano en despachos judiciales",
+  "titulo_corto": "Quien firma, responde",
+  "subtitulo": "IA y responsabilidad judicial en Colombia",
+  "autores": ["Danna Michelle Hernández Cerinza", "Juan David Flórez Vera"],
+  "docente": "Mónica Liliana Gómez Jaimes",
+  "asignatura": "Consultorio Jurídico II, Derecho Público (178294)",
+  "programa": "Programa de Derecho",
+  "universidad": "Universidad de Pamplona",
+  "fecha": "Noviembre de 2026",
+  "metodo": "Análisis dinámico del precedente de López Medina (2006)",
+  "periodo": { "desde": "2023-01", "hasta": "2026-05" },
+  "punto_arquimedico": "prov-19",
+  "problema_juridico": "¿Genera responsabilidad procesal y disciplinaria incorporar a una actuación judicial contenido producido con IA sin verificación humana?",
+  "polos": {
+    "A": {
+      "titulo": "Polo A: no",
+      "texto": "La IA es solo una ayuda; usarla sin revisar no compromete la actuación ni a quien firma."
+    },
+    "B": {
+      "titulo": "Polo B: sí",
+      "texto": "Verificar es un deber personal; no hacerlo trae nulidad, multa, costas o investigación disciplinaria."
+    }
+  },
+  "respuesta_actual": "B",
+  "ramas": {
+    "A": { "titulo": "Rama A: jueces", "corto": "Jueces", "descripcion": "Responsabilidad del funcionario judicial (gestión y juzgamiento)." },
+    "B": { "titulo": "Rama B: abogados", "corto": "Abogados", "descripcion": "Responsabilidad del abogado o de la parte que presenta el escrito (postulación y lealtad procesal)." }
+  }
+}

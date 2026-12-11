@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quien-firma-responde/schemas/providencias.schema.json",
+  "title": "Providencias de la línea (nicho citacional)",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "n", "nombre", "detalle", "corporacion", "radicado", "fecha", "rama", "ambito", "pais", "posicion", "x", "dominante", "hechos", "regla", "referencia"],
+    "properties": {
+      "id": { "$ref": "_comun.schema.json#/$defs/idProvidencia", "description": "Identificador estable; es lo que el chat devuelve como fuente." },
+      "n": { "type": "integer", "minimum": 1, "description": "Orden cronológico en la gráfica de la línea." },
+      "nombre": { "$ref": "_comun.schema.json#/$defs/texto", "description": "Nombre corto que se muestra en tarjetas y en la gráfica." },
+      "detalle": { "$ref": "_comun.schema.json#/$defs/texto", "description": "Línea secundaria tal como estaba en el sitio original." },
+      "corporacion": { "$ref": "_comun.schema.json#/$defs/texto" },
+      "radicado": { "type": ["string", "null"], "description": "Radicado o cita oficial; null si la línea no lo registra." },
+      "fecha": { "type": "string", "format": "date" },
+      "rama": { "$ref": "_comun.schema.json#/$defs/rama" },
+      "ambito": { "enum": ["nacional", "extranjera"] },
+      "pais": { "$ref": "_comun.schema.json#/$defs/texto" },
+      "posicion": { "$ref": "_comun.schema.json#/$defs/texto", "description": "Función en la línea (fundadora, hito, confirmadora, periférica…)." },
+      "x": { "type": "number", "minimum": 0, "maximum": 100, "description": "Posición en la gráfica: 0 = polo A, 100 = polo B." },
+      "dominante": { "type": "boolean" },
+      "hechos": { "$ref": "_comun.schema.json#/$defs/texto" },
+      "regla": { "$ref": "_comun.schema.json#/$defs/texto" },
+      "referencia": { "oneOf": [{ "$ref": "_comun.schema.json#/$defs/idReferencia" }, { "type": "null" }] }
+    }
+  }
+}

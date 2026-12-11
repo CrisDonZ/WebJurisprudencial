@@ -1,0 +1,30 @@
+---
+/**
+ * Dibuja uno de los símbolos de Personajes.astro.
+ * Es decorativo (aria-hidden) salvo que se pase `etiqueta`.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+const VIEWBOX = {
+  robot: '0 0 140 180',
+  jueza: '0 0 140 190',
+  abogado: '0 0 140 190',
+  michi: '0 0 140 180',
+  check: '0 0 40 40',
+  doc: '0 0 60 76',
+  docx: '0 0 60 76',
+  lupa: '0 0 80 80',
+  mazo: '0 0 80 80',
+} as const;
+
+export type NombreIcono = keyof typeof VIEWBOX;
+
+interface Props extends HTMLAttributes<'svg'> {
+  nombre: NombreIcono;
+  etiqueta?: string;
+}
+
+const { nombre, etiqueta, ...resto } = Astro.props;
+const a11y = etiqueta ? { role: 'img' as const, 'aria-label': etiqueta } : { 'aria-hidden': 'true' as const, focusable: 'false' };
+---
+<svg viewBox={VIEWBOX[nombre]} {...a11y} {...resto}><use href={`#${nombre}`} /></svg>

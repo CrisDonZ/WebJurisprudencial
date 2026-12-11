@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Juego from '../components/Juego.astro';
+import { getCorpus } from '../lib/corpus';
+
+const { juego } = getCorpus();
+---
+<Base titulo="Juego: ¿real o inventada?" descripcion={`Revisa ${juego.length} citas tomadas de la línea y decide si existen, si son inventadas o si existen pero no dicen eso.`}>
+  <PageHead
+    titulo="Juego: ¿real o inventada?"
+    texto="Eres quien firma. Revisa cada cita antes de usarla: ¿existe y dice eso, no existe, o existe pero dice otra cosa? Todos los casos salen de la línea."
+    imagen="juego-lupa"
+    posicion="40% 55%"
+  />
+  <div class="band">
+    <div class="wrap">
+      <h2 class="sr-only">Citas para revisar</h2>
+      <Juego citas={juego} />
+    </div>
+  </div>
+</Base>

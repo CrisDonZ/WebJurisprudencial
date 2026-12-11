@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quien-firma-responde/schemas/_comun.schema.json",
+  "title": "Definiciones comunes del corpus",
+  "$defs": {
+    "texto": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "idProvidencia": { "type": "string", "pattern": "^prov-[1-9][0-9]*$" },
+    "idNorma": { "type": "string", "pattern": "^norma-[a-z0-9-]+$" },
+    "idReferencia": { "type": "string", "pattern": "^ref-[1-9][0-9]*$" },
+    "idCorpus": { "type": "string", "pattern": "^(prov|norma|ref|hito|escalon|juego|sugerida)-[a-z0-9-]+$" },
+    "rama": { "enum": ["A", "B"] }
+  }
+}

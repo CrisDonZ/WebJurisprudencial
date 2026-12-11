@@ -1,0 +1,92 @@
+[
+  {
+    "id": "escalon-advertencia",
+    "orden": 1,
+    "nivel": "Advertencia",
+    "casos": "Harber (R. U.), TSJ de Navarra",
+    "severidad": 16,
+    "color": "#d6f5f1",
+    "providencias": [
+      "prov-4",
+      "prov-9"
+    ]
+  },
+  {
+    "id": "escalon-apercibimiento",
+    "orden": 2,
+    "nivel": "Apercibimiento",
+    "casos": "Tribunal Constitucional (España)",
+    "severidad": 26,
+    "color": "#bff0ea",
+    "providencias": [
+      "prov-10"
+    ]
+  },
+  {
+    "id": "escalon-costas",
+    "orden": 3,
+    "nivel": "Costas personales",
+    "casos": "Zhang v. Chen (Canadá)",
+    "severidad": 37,
+    "color": "#9ee6de",
+    "providencias": [
+      "prov-6"
+    ]
+  },
+  {
+    "id": "escalon-remision",
+    "orden": 4,
+    "nivel": "Remisión disciplinaria",
+    "casos": "Park v. Kim, Ayinde / Al-Haroun",
+    "severidad": 48,
+    "color": "#ffe9a6",
+    "providencias": [
+      "prov-5",
+      "prov-11"
+    ]
+  },
+  {
+    "id": "escalon-multa",
+    "orden": 5,
+    "nivel": "Multa",
+    "casos": "Mata v. Avianca: USD 5.000",
+    "severidad": 60,
+    "color": "#ffdc6b",
+    "providencias": [
+      "prov-3"
+    ]
+  },
+  {
+    "id": "escalon-desacato",
+    "orden": 6,
+    "nivel": "Desacato",
+    "casos": "Sheppard v. Jillion (Catar)",
+    "severidad": 72,
+    "color": "#ffc4c4",
+    "providencias": [
+      "prov-16"
+    ]
+  },
+  {
+    "id": "escalon-multa-compulsa",
+    "orden": 7,
+    "nivel": "Multa y compulsa",
+    "casos": "AC739-2026: 15 SMLMV",
+    "severidad": 86,
+    "color": "#ff9e9e",
+    "providencias": [
+      "prov-19"
+    ]
+  },
+  {
+    "id": "escalon-suspension",
+    "orden": 8,
+    "nivel": "Suspensión",
+    "casos": "Chile: 1 mes y 5 UTM",
+    "severidad": 100,
+    "color": "#ff7a7a",
+    "providencias": [
+      "prov-20"
+    ]
+  }
+]

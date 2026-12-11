@@ -1,0 +1,187 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Icono from '../components/Icono.astro';
+import GraficaLinea from '../components/GraficaLinea.astro';
+import EscalonesSeveridad from '../components/EscalonesSeveridad.astro';
+import { getCorpus, providencia, resumen } from '../lib/corpus';
+
+const { linea, providencias, normas, hitos, escalones, referencias } = getCorpus();
+const r = resumen();
+const arquimedico = providencia(linea.punto_arquimedico);
+const polos = [
+  { rama: 'A', fondo: '#d3f3ef', icono: 'robot' },
+  { rama: 'B', fondo: '#ffdede', icono: 'jueza' },
+] as const;
+---
+<Base titulo="La línea" descripcion="La línea jurisprudencial explicada en ocho bloques: la pregunta, el método, las normas, la gráfica de las 22 decisiones, las sentencias hito, las dos ramas, otros países y las conclusiones.">
+  <PageHead titulo="La línea jurisprudencial, explicada" texto="Lo esencial del trabajo en ocho bloques cortos. Puedes leerlo en cinco minutos." imagen="linea-biblioteca" />
+
+  <div class="band" style="padding-top:10px">
+    <div class="wrap">
+      <section class="blk" aria-labelledby="b1">
+        <div><span class="k">1</span><h2 id="b1">La pregunta</h2></div>
+        <div>
+          <p>Para armar la línea, como propone López Medina (2006), la pregunta se formula de modo que tenga dos respuestas opuestas:</p>
+          <p class="q">{linea.problema_juridico}</p>
+          <div class="poles">
+            {polos.map(({ rama, fondo, icono }) => (
+              <div class="pole" style={`background:${fondo}`}>
+                <Icono nombre={icono} />
+                <div><h3>{linea.polos[rama].titulo}</h3><p>{linea.polos[rama].texto}</p></div>
+              </div>
+            ))}
+          </div>
+          <p style="margin-top:16px"><b>La respuesta de la línea hoy: polo {linea.respuesta_actual}.</b></p>
+        </div>
+      </section>
+
+      <section class="blk" aria-labelledby="b2">
+        <div><span class="k">2</span><h2 id="b2">Cómo la construimos</h2></div>
+        <div>
+          <ol class="easy">
+            <li>Elegimos la decisión más reciente y parecida al problema, el <b>punto arquimédico</b>: el {arquimedico.nombre} de la {arquimedico.corporacion.split(',')[0]}.</li>
+            <li>Rastreamos qué sentencias cita y cuáles la siguen (<b>ingeniería reversa</b>).</li>
+            <li>Reunimos {r.total} decisiones entre enero de 2023 y mayo de 2026: {r.nacionales} de Colombia y {r.extranjeras} de otros países (<b>nicho citacional</b>).</li>
+            <li>Verificamos cada una en fuentes oficiales y la ubicamos en la gráfica entre el polo A y el polo B.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="blk" aria-labelledby="b3">
+        <div>
+          <span class="k">3</span><h2 id="b3">Las normas que se aplican</h2>
+          <p class="small">No hay una ley sobre IA en el proceso; las cortes usan normas que ya existían.</p>
+        </div>
+        <div class="scroll">
+          <table class="t stack">
+            <thead><tr><th scope="col">Norma</th><th scope="col">Qué dice</th><th scope="col">A quién</th></tr></thead>
+            <tbody>
+              {normas.map((n) => (
+                <tr id={n.id}>
+                  <td data-l="Norma">{n.nombre}</td>
+                  <td data-l="Qué dice">{n.que_dice}</td>
+                  <td data-l="A quién">{n.aplica_a}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="blk full" aria-labelledby="b4">
+        <div>
+          <span class="k">4</span><h2 id="b4">La gráfica de la línea</h2>
+          <p>Cada punto es una decisión, de la más antigua (arriba) a la más reciente (abajo). Desde noviembre de 2025 casi todas se van al polo B.</p>
+        </div>
+        <GraficaLinea providencias={providencias} linea={linea} />
+      </section>
+
+      <section class="blk" aria-labelledby="b5">
+        <div><span class="k">5</span><h2 id="b5">Las sentencias más importantes</h2></div>
+        <div>
+          <dl class="hitos">
+            {hitos.map((h) => (<><dt id={h.id}>{h.titulo}</dt><dd>{h.texto}</dd></>))}
+          </dl>
+        </div>
+      </section>
+
+      <section class="blk" aria-labelledby="b6">
+        <div>
+          <span class="k">6</span><h2 id="b6">Dos ramas</h2>
+          <p class="small">Misma premisa: la IA no reemplaza el juicio humano.</p>
+        </div>
+        <div class="ramas">
+          <div class="rama" style="background:#d3f3ef">
+            <div class="hd"><Icono nombre="jueza" /><div><h3>{linea.ramas.A.titulo}</h3><span class="tag">T-323 de 2024 · Ley 1952 de 2019</span></div></div>
+            <ul>
+              <li>Tutela por defecto de motivación (STC17832-2025).</li>
+              <li>El caso pasa a otro despacho por falta de imparcialidad (STP21973-2025).</li>
+              <li>Nulidad de lo actuado (Tribunal Superior de Bogotá, 2025).</li>
+              <li>Investigación disciplinaria y registro del uso de IA (CNDJ, 2026).</li>
+            </ul>
+          </div>
+          <div class="rama" style="background:#ffdede">
+            <div class="hd"><Icono nombre="abogado" /><div><h3>{linea.ramas.B.titulo}</h3><span class="tag">AC739-2026 · Ley 1123 de 2007</span></div></div>
+            <ul>
+              <li>Temeridad procesal (arts. 79 y 81 del CGP).</li>
+              <li>Multa de 10 a 50 SMLMV (15 en el AC739) y posibles costas.</li>
+              <li>Investigación por el art. 33 núm. 10 de la Ley 1123.</li>
+              <li>Rechazo de plano del recurso (Consejo de Estado, 2026).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="blk" aria-labelledby="b7">
+        <div>
+          <span class="k">7</span><h2 id="b7">¿Y en otros países?</h2>
+          <p class="small">Todos responsabilizan al humano; cambia la severidad. Orden de los escalones: elaboración propia.</p>
+        </div>
+        <EscalonesSeveridad escalones={escalones} />
+      </section>
+
+      <section class="blk" aria-labelledby="b8">
+        <div><span class="k">8</span><h2 id="b8">Conclusiones</h2></div>
+        <div>
+          <p>En Colombia <b>sí hay responsabilidad</b> por usar contenido de IA sin control humano. En tres años se pasó de la curiosidad a un deber de verificación personal e intransferible.</p>
+          <p>Para los jueces rige la <b>T-323 de 2024</b>: la IA puede ayudar, pero no valorar pruebas ni decidir. Para los abogados, el <b>AC739-2026</b> deja claro que la IA no es excusa.</p>
+          <p>No se creó una falta nueva: el CGP y la Ley 1123 de 2007 ya sancionaban las citas inexistentes; ahora se aplican con más rigor.</p>
+          <div class="vacio"><p><b>Queda un vacío:</b> el Acuerdo PCSJA24-12243 solo cubre a la Rama Judicial. Para los abogados no hay una norma equivalente, y los detectores de IA aún no son confiables.</p></div>
+        </div>
+      </section>
+
+      <section class="blk full" aria-label="Referencias">
+        <details class="refs">
+          <summary>Ver referencias (APA)</summary>
+          <ul>
+            {referencias.map((ref) => (
+              <li id={ref.id}>{ref.texto}{ref.url && <> <a href={ref.url} rel="noopener" target="_blank">Fuente oficial<span class="sr-only"> (se abre en otra pestaña)</span></a></>}</li>
+            ))}
+          </ul>
+        </details>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .blk { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: clamp(18px, 4vw, 52px); padding: clamp(28px, 4vw, 44px) 0; border-top: 1px solid var(--line); }
+  .blk:first-child { border-top: 0; }
+  .blk.full { grid-template-columns: 1fr; }
+  .k { font: 600 15px var(--font); color: var(--vioTxt); display: block; margin-bottom: 4px; }
+  @media (max-width: 800px) { .blk { grid-template-columns: 1fr; } }
+
+  .q { font: 600 clamp(20px, 2.2vw, 24px)/1.35 var(--font); border-left: 5px solid var(--vio); padding-left: 18px; margin: 0 0 20px; max-width: none; }
+  .poles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .pole { border-radius: 16px; padding: 18px; display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; color: var(--tinta); }
+  .pole :global(svg) { width: 64px; height: 84px; }
+  .pole h3 { margin-bottom: 0.2em; }
+  .pole p { margin: 0; font-size: 15.5px; }
+  @media (max-width: 600px) { .poles { grid-template-columns: 1fr; } }
+
+  ol.easy { margin: 0; padding-left: 1.3em; }
+  ol.easy li { margin-bottom: 0.5em; }
+
+  dl.hitos { margin: 0; }
+  dl.hitos dt { font: 600 17px var(--font); margin-top: 12px; }
+  dl.hitos dd { margin: 2px 0 0; }
+
+  .ramas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .rama { border-radius: 18px; padding: 20px; color: var(--tinta); }
+  .hd { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+  .hd :global(svg) { width: 56px; height: 74px; flex: none; }
+  .rama h3 { margin: 0; }
+  .tag { font-size: 14.5px; }
+  .rama ul { padding-left: 1.1em; margin: 6px 0 0; }
+  .rama li { font-size: 15.5px; margin-bottom: 0.35em; }
+  @media (max-width: 700px) { .ramas { grid-template-columns: 1fr; } }
+
+
+  .vacio { background: var(--lila); color: var(--tinta); border-radius: 18px; padding: 20px 22px; margin-top: 16px; }
+  .vacio p { margin: 0; }
+
+  details.refs summary { cursor: pointer; font: 600 17px var(--font); min-height: var(--tactil); display: flex; align-items: center; }
+  details.refs ul { padding-left: 0; list-style: none; font-size: 15px; }
+  details.refs li { padding-left: 2em; text-indent: -2em; margin-bottom: 0.6em; overflow-wrap: anywhere; }
+</style>

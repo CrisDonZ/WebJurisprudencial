@@ -1,0 +1,179 @@
+---
+/**
+ * Gráfica de la línea con Observable Plot (render al compilar, sin JS de gráficas).
+ * Un punto por decisión, ubicado entre el polo A (0) y el polo B (100), sobre
+ * tres zonas de fondo (divergente: frío · neutro · cálido).
+ * - Color = rama (mismo violeta/naranja que en /sentencias).
+ * - Punto hueco = otro país; punto grande = dominante.
+ * - Cada punto es un enlace a su ficha (#ficha-prov-N), que se muestra debajo
+ *   con :target, sin JavaScript.
+ * - Los filtros muestran una de las versiones ya dibujadas (una por filtro,
+ *   y cada una en ancho de escritorio y de celular).
+ */
+import * as Plot from '@observablehq/plot';
+import type { Providencia, Linea } from '../lib/tipos';
+import { FILTROS, pasaFiltro } from '../lib/filtros';
+import { fechaCorta, ruta } from '../lib/formato';
+import { svgPlot, COMODIN } from '../lib/plot';
+
+interface Props {
+  providencias: Providencia[];
+  linea: Linea;
+}
+
+const { providencias, linea } = Astro.props;
+const etiquetas: Record<string, string> = {
+  all: `Todas (${providencias.length})`,
+  A: linea.ramas.A.titulo,
+  B: linea.ramas.B.titulo,
+  nac: 'Colombia',
+  ext: 'Otros países',
+};
+
+const ZONAS = [
+  { x1: 0, x2: 100 / 3, fill: COMODIN.zonaA },
+  { x1: 100 / 3, x2: 200 / 3, fill: COMODIN.zonaMedia },
+  { x1: 200 / 3, x2: 100, fill: COMODIN.zonaB },
+];
+/** Rótulos del eje: alineados al borde para que no se salgan del marco. */
+const POLOS = [
+  { x: 0, texto: 'Polo A: no', ancla: 'start' },
+  { x: 50, texto: 'Intermedia', ancla: 'middle' },
+  { x: 100, texto: 'Polo B: sí', ancla: 'end' },
+] as const;
+const acortar = (t: string, max: number) => (t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t);
+
+function grafica(datos: Providencia[], movil: boolean): string {
+  const fila = movil ? 30 : 32;
+  const margenIzq = movil ? 132 : 260;
+  const nombres = new Map(datos.map((p) => [p.id, p.nombre]));
+  const color = (p: Providencia) => (p.rama === 'A' ? COMODIN.jueces : COMODIN.abogados);
+  return svgPlot({
+    width: movil ? 340 : 820,
+    height: datos.length * fila + 40,
+    marginTop: 32,
+    marginBottom: 8,
+    marginLeft: margenIzq,
+    marginRight: movil ? 14 : 20,
+    ariaLabel: `Gráfica de la línea: ${datos.length} decisiones ubicadas entre el polo A (no hay responsabilidad) y el polo B (sí hay responsabilidad)`,
+    x: { domain: [0, 100], axis: null },
+    y: {
+      domain: datos.map((p) => p.id),
+      tickFormat: (id: string) => (movil ? acortar(nombres.get(id) ?? id, 18) : (nombres.get(id) ?? id)),
+      tickSize: 0,
+      tickPadding: 12,
+      label: null,
+    },
+    r: { type: 'identity' },
+    color: { type: 'identity' },
+    marks: [
+      Plot.rectX(ZONAS, { x1: 'x1', x2: 'x2', fill: 'fill' }),
+      Plot.ruleY(datos, { y: 'id', stroke: COMODIN.guia }),
+      ...POLOS.map((p) => Plot.text([p], { x: 'x', text: 'texto', textAnchor: p.ancla, frameAnchor: 'top', dy: -18, fill: COMODIN.tinta, fontWeight: 600, fontSize: movil ? 11 : 13 })),
+      Plot.dot(datos, {
+        x: 'x',
+        y: 'id',
+        r: (p) => (p.dominante ? 9 : 6),
+        fill: (p) => (p.ambito === 'extranjera' ? COMODIN.superficie : color(p)),
+        stroke: (p) => (p.ambito === 'extranjera' ? color(p) : COMODIN.superficie),
+        strokeWidth: (p) => (p.ambito === 'extranjera' ? 2.5 : 2),
+        href: (p) => `#ficha-${p.id}`,
+        title: (p: Providencia) => `${p.nombre} (${fechaCorta(p.fecha)})\n${p.posicion}\n${linea.ramas[p.rama].titulo} · ${p.pais}`,
+      }),
+    ],
+  });
+}
+
+const variantes = FILTROS.map(({ f }) => {
+  const datos = providencias.filter((p) => pasaFiltro(f, p.rama, p.ambito));
+  return { f, escritorio: grafica(datos, false), movil: grafica(datos, true) };
+});
+---
+<div class="grafica" id="grafica-linea" data-grafica>
+  <div class="gtools" role="group" aria-label="Filtrar la gráfica">
+    {FILTROS.map(({ f }) => (
+      <button type="button" class="chip" data-f={f} aria-pressed={f === 'all' ? 'true' : 'false'}>{etiquetas[f]}</button>
+    ))}
+  </div>
+
+  <ul class="leyenda" aria-label="Leyenda">
+    <li><i class="punto" style="background:var(--viz-jueces)"></i>{linea.ramas.A.titulo}</li>
+    <li><i class="punto" style="background:var(--viz-abogados)"></i>{linea.ramas.B.titulo}</li>
+    <li><i class="punto hueco"></i>Hueco: otro país</li>
+    <li><i class="punto grande"></i>Grande: dominante</li>
+  </ul>
+
+  <div class="marco">
+    {variantes.map((v) => (
+      <div class="variante" data-variante={v.f} hidden={v.f !== 'all'}>
+        <div class="lienzo escritorio" set:html={v.escritorio} />
+        <div class="lienzo movil" set:html={v.movil} />
+      </div>
+    ))}
+  </div>
+  <p class="small nota">Toca un punto para ver su ficha. La zona de cada decisión sale de la Tabla 2 del trabajo; la posición exacta dentro de cada zona es ilustrativa.</p>
+
+  <div class="fichas">
+    {providencias.map((p) => (
+      <article class="ficha" id={`ficha-${p.id}`} aria-labelledby={`ft-${p.id}`}>
+        <div class="ficha-cab">
+          <i class:list={['punto', { hueco: p.ambito === 'extranjera' }]} style={`--c:var(--viz-${p.rama === 'A' ? 'jueces' : 'abogados'})`}></i>
+          <h3 id={`ft-${p.id}`}>{p.nombre}</h3>
+          <a class="cerrar" href="#grafica-linea" aria-label="Cerrar la ficha">×</a>
+        </div>
+        <p class="meta">{fechaCorta(p.fecha)} · {p.detalle} · {linea.ramas[p.rama].titulo}</p>
+        <p class="pos">{p.posicion}</p>
+        <p><b>Qué pasó.</b> {p.hechos}</p>
+        <p><b>Qué se decidió.</b> {p.regla}</p>
+        <p><a href={ruta(`/sentencias#${p.id}`)}>Ver la tarjeta de esta decisión</a></p>
+      </article>
+    ))}
+  </div>
+</div>
+
+<style>
+  .leyenda { margin: 4px 0 12px; }
+  .punto { --c: var(--viz-jueces); display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--c); flex: none; }
+  .punto.hueco { background: var(--card); box-shadow: inset 0 0 0 2.5px var(--c, var(--mut)); }
+  .leyenda .punto.hueco { --c: var(--mut); }
+  .punto.grande { width: 18px; height: 18px; background: var(--mut); }
+  .marco { border: 1px solid var(--line); border-radius: 16px; padding: 12px 8px 4px; background: var(--card); }
+  .lienzo.movil { display: none; }
+  .lienzo :global(a) { cursor: pointer; }
+  .lienzo :global(circle) { transition: r 0.15s; }
+  .lienzo :global(a:hover circle) { filter: brightness(1.12); }
+  .nota { margin-top: 10px; }
+
+  .fichas { margin-top: 8px; }
+  .ficha {
+    display: none; scroll-margin-top: 24px;
+    margin-top: 10px; padding: 18px 20px; border-radius: 16px;
+    border: 1px solid var(--line); border-left: 4px solid var(--vio); background: var(--soft);
+  }
+  .ficha:target { display: block; }
+  .ficha-cab { display: flex; align-items: center; gap: 10px; }
+  .ficha-cab h3 { margin: 0; flex: 1; font-size: 19px; }
+  .ficha p { margin: 0.35em 0; font-size: 15.5px; max-width: 75ch; }
+  .meta { color: var(--mut); font-size: 14px !important; }
+  .pos { font-size: 14px !important; font-weight: 700; color: var(--vioTxt); }
+  .cerrar { display: grid; place-items: center; width: var(--tactil); height: var(--tactil); border-radius: 8px; font-size: 24px; color: var(--mut); text-decoration: none; }
+  .cerrar:hover { background: var(--line); color: var(--ink); }
+
+  @media (max-width: 700px) {
+    .lienzo.escritorio { display: none; }
+    .lienzo.movil { display: block; }
+    .marco { padding: 8px 2px 2px; }
+  }
+</style>
+
+<script>
+  import { conectarChips } from '../lib/filtros';
+
+  for (const grafica of document.querySelectorAll<HTMLElement>('[data-grafica]')) {
+    const chips = grafica.querySelector('.gtools');
+    if (!chips) continue;
+    conectarChips(chips, (f) => {
+      for (const v of grafica.querySelectorAll<HTMLElement>('[data-variante]')) v.hidden = v.dataset.variante !== f;
+    });
+  }
+</script>

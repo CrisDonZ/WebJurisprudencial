@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>LJ · Línea jurisprudencial</title>
+  <rect width="64" height="64" rx="14" fill="#171717"/>
+  <text x="32" y="41" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="30" letter-spacing="-1" fill="#ffffff">LJ</text>
+  <rect x="18" y="47" width="28" height="3.5" rx="1.75" fill="#8e7bf0"/>
+</svg>

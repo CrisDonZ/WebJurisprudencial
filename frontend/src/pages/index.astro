@@ -1,0 +1,220 @@
+---
+/**
+ * Inicio · implementación del diseño de Figma "PaginaJuris"
+ * (frame "Quien firma, responde · Landing").
+ * Cambios pedidos sobre el diseño: título principal más corto; ilustración
+ * del robot y la jueza redibujada en estilo plano y redondeado; los accesos
+ * destacados se reemplazaron por un botón circular de la asistente que se
+ * expande al pasar el cursor; foto de fondo de la estatua de la justicia.
+ */
+import Base from '../layouts/Base.astro';
+import EscenaVerificacion from '../components/EscenaVerificacion.astro';
+import { resumen } from '../lib/corpus';
+import { ruta } from '../lib/formato';
+
+const r = resumen();
+
+/** Título de la portada partido en líneas: cada una se revela por separado (efecto line-reveal). La última va en color de acento. */
+const LINEAS_TITULO = ['Responsabilidad', 'por el uso indebido', 'de la IA en los', 'despachos judiciales'];
+
+/** Figma: "Tarjetas de recursos". */
+const recursos = [
+  { href: '/sentencias', icono: 'sentencias', titulo: 'Sentencias', texto: 'Conoce qué han dicho las cortes colombianas sobre el tema.', accion: 'Ver sentencias' },
+  { href: '/juego', icono: 'juego', titulo: 'Juego', texto: '¿Real o inventada? Decide si cada sentencia es auténtica.', accion: 'Empezar el juego' },
+];
+---
+<Base descripcion={`Qué han dicho las cortes colombianas sobre jueces y abogados que usan inteligencia artificial sin verificar: ${r.total} decisiones, la línea explicada, una cartilla, un juego y la asistente Michi Jurídica.`}>
+  <section slot="portada" class="portada" aria-labelledby="titulo-portada">
+    <!-- Foto: Sasun Bughdaryan, Unsplash (ver public/img/CREDITOS.md). -->
+    <img class="fondo" src={ruta('/img/justicia.jpg')} alt="" width="1600" height="1067" fetchpriority="high" />
+    <div class="velo" aria-hidden="true"></div>
+
+    <div class="presentacion">
+      <h1 id="titulo-portada">
+        {LINEAS_TITULO.map((linea, i) => (
+          <span class="linea"><span class:list={{ acento: i === LINEAS_TITULO.length - 1 }} style={`--i:${i + 1}`}>{linea}</span></span>
+        ))}
+      </h1>
+      <p class="lead">
+        Jueces y abogados ya usan herramientas como ChatGPT. Pero estas herramientas a veces inventan sentencias.
+        Aquí te contamos qué han dicho las cortes colombianas cuando eso pasa y por qué <b>quien firma, responde.</b>
+      </p>
+      <div class="acciones">
+        <a class="btn" href={ruta('/linea')}>Conoce la línea</a>
+        <a class="btn ghost" href={ruta('/juego')}>Juega: ¿real o inventada?</a>
+      </div>
+    </div>
+
+    <a class="asistente" href={ruta('/michi')}>
+      <span class="asistente-icono" aria-hidden="true"><img src={ruta('/iconos/destello.svg')} width="15" height="15" alt="" /></span>
+      <span class="asistente-texto">Pregunta a nuestra asistente</span>
+    </a>
+  </section>
+
+  <section class="recursos" aria-labelledby="titulo-recursos">
+    <div class="ilustracion">
+      <EscenaVerificacion />
+    </div>
+    <div class="explorar">
+      <p class="eyebrow">Explora el proyecto</p>
+      <h2 id="titulo-recursos">Recursos de la línea</h2>
+      <p class="intro">Consulta las sentencias y pon a prueba tu criterio.</p>
+      <div class="tarjetas">
+        {recursos.map((x) => (
+          <a class="tarjeta" href={ruta(x.href)}>
+            <span class="distintivo"><img src={ruta(`/iconos/${x.icono}.svg`)} width="26" height="26" alt="" /></span>
+            <h3>{x.titulo}</h3>
+            <p>{x.texto}</p>
+            <span class="accion">{x.accion}<img class="flecha" src={ruta('/iconos/flecha.svg')} width="16" height="16" alt="" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="mensaje" aria-labelledby="titulo-mensaje">
+    <div>
+      <p class="eyebrow">IA y responsabilidad judicial</p>
+      <h2 id="titulo-mensaje">¿Por qué quien firma, responde?</h2>
+      <p>La línea analiza la responsabilidad procesal y disciplinaria por el uso indebido de IA en los despachos judiciales colombianos.</p>
+    </div>
+    <div class="acciones">
+      <a class="btn" href={ruta('/linea')}>Conoce la línea<img src={ruta('/iconos/flecha-blanca.svg')} width="17" height="17" alt="" /></a>
+      <a class="btn alt" href={ruta('/cartilla')}>Ver la cartilla<img class="flecha" src={ruta('/iconos/flecha-oscura.svg')} width="17" height="17" alt="" /></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Ancho útil del diseño: 1248 px (1440 − 2 × 96). */
+  .portada, .recursos, .mensaje {
+    --lado: max(var(--gutter), calc((100% - 1248px) / 2));
+    padding-left: var(--lado);
+    padding-right: var(--lado);
+  }
+
+  /* ---------- Portada ---------- */
+  .portada {
+    position: relative; overflow: hidden;
+    background: var(--negro2); color: #fff;
+    min-height: 504px;
+    /* La barra de navegación se monta 29 px sobre el borde inferior. */
+    margin-bottom: calc(var(--nav-alto) / -2);
+    padding-top: 48px; padding-bottom: 64px;
+    display: flex; align-items: center;
+  }
+  .fondo { position: absolute; top: 0; right: 0; width: 58.7%; height: 100%; object-fit: cover; object-position: 65% 40%; }
+  .velo {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, #171717 0%, #171717 43%, rgba(23, 23, 23, 0.56) 75%, rgba(23, 23, 23, 0.33) 100%);
+  }
+  .presentacion { position: relative; }
+  .presentacion { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+  h1 { margin: 0; font-size: clamp(26px, 2.9vw, 40px); line-height: 1.02; color: #fff; max-width: 674px; }
+  h1 .acento { color: #a998fb; }
+  .lead { margin: 0; max-width: 620px; font: 400 15px/24px var(--font); color: #dadada; }
+  .lead b { font-weight: 700; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* Botón de la asistente: círculo en la esquina superior derecha que se
+     expande al pasar el cursor (o al enfocarlo con el teclado). */
+  .asistente {
+    position: absolute; top: 20px; right: var(--lado); z-index: 2;
+    display: flex; align-items: center; flex-direction: row-reverse;
+    height: 52px; min-width: 52px; padding: 0; border-radius: 999px;
+    background: var(--vio); color: #fff; text-decoration: none;
+    box-shadow: 0 6px 18px rgba(99, 54, 218, 0.45);
+    transition: box-shadow 0.25s;
+  }
+  .asistente-icono { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; position: relative; }
+  .asistente-icono img { width: 22px; height: 22px; transition: transform 0.4s; }
+  /* Halo que late para llamar la atención. */
+  .asistente-icono::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(99, 54, 218, 0.6); animation: latido 2.4s ease-out infinite;
+  }
+  .asistente-texto {
+    max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0;
+    font: 700 14px/1 var(--font);
+    transition: max-width 0.35s ease, opacity 0.2s ease, padding 0.35s ease;
+  }
+  .asistente:hover .asistente-texto,
+  .asistente:focus-visible .asistente-texto { max-width: 260px; opacity: 1; padding-left: 20px; }
+  .asistente:hover .asistente-icono img,
+  .asistente:focus-visible .asistente-icono img { transform: rotate(90deg) scale(1.1); }
+  .asistente:hover { box-shadow: 0 8px 24px rgba(99, 54, 218, 0.6); }
+  .asistente:focus-visible { outline-color: #fff; }
+  /* En pantallas táctiles no hay "pasar el cursor": el texto se muestra siempre. */
+  @media (hover: none) {
+    .asistente .asistente-texto { max-width: 260px; opacity: 1; padding-left: 18px; }
+  }
+  @keyframes latido {
+    0% { box-shadow: 0 0 0 0 rgba(99, 54, 218, 0.6); }
+    70%, 100% { box-shadow: 0 0 0 14px rgba(99, 54, 218, 0); }
+  }
+
+  /* ---------- Recursos ---------- */
+  .recursos {
+    /* Siempre blanca, también en tema oscuro: color-scheme: light hace que los tokens
+       light-dark() de su interior (tarjetas, textos, bordes) resuelvan a su versión clara. */
+    color-scheme: light;
+    background: #ffffff; color: var(--ink);
+    padding-top: 78px; padding-bottom: 63px;
+    display: flex; align-items: center; gap: 56px;
+  }
+  .ilustracion { flex: 0 1 520px; background: light-dark(#f0f0f0, #242424); border-radius: 24px; padding: 12px 18px; }
+  .explorar { flex: 1 1 0; display: flex; flex-direction: column; }
+  .explorar h2 { margin: 0 0 10px; font-size: 30px; line-height: 1.05; }
+  .intro { margin: 0 0 18px; font: 400 16px/23px var(--font); color: var(--mut); }
+  .tarjetas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .tarjeta {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 11px;
+    padding: 18px 19px; border: 1px solid var(--line); border-radius: 19px;
+    background: var(--card); color: var(--ink); text-decoration: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .tarjeta:hover { border-color: #a6a6a6; box-shadow: var(--sh); }
+  .distintivo { display: flex; padding: 9px; border-radius: 11px; background: #eeeeee; }
+  .tarjeta h3 { margin: 0; font: 700 18px/24px var(--font); letter-spacing: 0; }
+  .tarjeta p { margin: 0; max-width: 252px; font: 400 14px/20px var(--font); color: var(--mut); }
+  .accion { display: inline-flex; align-items: center; gap: 7px; font: 700 13px/18px var(--font); }
+
+  /* ---------- Mensaje de la línea ---------- */
+  .mensaje {
+    background: var(--bg);
+    /* Recursos también es blanco: una línea fina separa los dos bloques. */
+    border-top: 1px solid var(--line);
+    padding-top: 43px; padding-bottom: 43px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px 40px;
+  }
+  .mensaje h2 { margin: 0 0 10px; font-size: 24px; line-height: 1.1; }
+  .mensaje .eyebrow { letter-spacing: 1.35px; }
+  .mensaje p:last-child { margin: 0; max-width: 672px; font: 400 15px/23px var(--font); color: var(--mut); }
+  .mensaje .acciones { flex: none; }
+
+  /* Las flechas oscuras del diseño se aclaran en modo oscuro. */
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .flecha { filter: invert(1); } }
+  :root[data-theme='dark'] .flecha { filter: invert(1); }
+  /* …salvo en Recursos, que es blanca en ambos temas. */
+  .recursos .flecha { filter: none !important; }
+
+  /* ---------- Responsivo ---------- */
+  @media (max-width: 1100px) {
+    .portada { padding-bottom: 72px; }
+    .fondo { width: 100%; opacity: 0.6; }
+    .velo { background: linear-gradient(180deg, rgba(23, 23, 23, 0.92) 0%, rgba(23, 23, 23, 0.8) 60%, #171717 100%); }
+    .recursos { flex-direction: column; align-items: stretch; }
+    .ilustracion { flex: none; max-width: 560px; width: 100%; margin: 0 auto; }
+  }
+  @media (max-width: 760px) {
+    .mensaje { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 600px) {
+    .portada { padding-top: 84px; min-height: 0; }
+    .asistente { top: 16px; }
+    .tarjetas { grid-template-columns: 1fr; }
+    .tarjeta p { max-width: none; }
+    .explorar h2 { font-size: 24px; }
+    .ilustracion { padding: 8px; }
+  }
+</style>

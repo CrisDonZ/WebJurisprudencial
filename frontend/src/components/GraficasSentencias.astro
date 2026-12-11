@@ -1,0 +1,243 @@
+---
+/**
+ * Estadísticas de /sentencias con Observable Plot (render al compilar, 0 KB de JS).
+ * - Decisiones por año: columnas apiladas por rama, total sobre cada columna.
+ * - Origen y Rama: barras segmentadas (un todo dividido en partes).
+ * Paletas validadas con el validador de la skill de dataviz (claro y oscuro):
+ *   rama  claro #6336da / #eb6834 · oscuro #8e7bf0 / #d95926
+ *   origen #1baf7a / #2a78d6 (ambos temas; el aguamarina va siempre con etiqueta + tabla).
+ * Los datos salen del corpus; cada marca lleva <title> (tooltip al pasar el cursor)
+ * y hay una tabla con los mismos valores.
+ */
+import * as Plot from '@observablehq/plot';
+import { svgPlot, COMODIN } from '../lib/plot';
+import type { Providencia, Linea } from '../lib/tipos';
+
+interface Props {
+  providencias: Providencia[];
+  linea: Linea;
+}
+
+const { providencias, linea } = Astro.props;
+const J = linea.ramas.A.corto; // "Jueces"
+const B = linea.ramas.B.corto; // "Abogados"
+const total = providencias.length;
+
+/* ---------- Datos ---------- */
+const anios = [...new Set(providencias.map((p) => Number(p.fecha.slice(0, 4))))].sort();
+const porAnio = anios.flatMap((anio) =>
+  (['A', 'B'] as const).map((rama) => ({
+    anio: String(anio),
+    rama: rama === 'A' ? J : B,
+    n: providencias.filter((p) => p.fecha.startsWith(String(anio)) && p.rama === rama).length,
+  })),
+);
+const totalesAnio = anios.map((anio) => ({
+  anio: String(anio),
+  n: providencias.filter((p) => p.fecha.startsWith(String(anio))).length,
+}));
+interface Parte { parte: string; n: number; color: string; texto: string }
+const nac = providencias.filter((p) => p.ambito === 'nacional').length;
+const origen: Parte[] = [
+  { parte: 'Colombia', n: nac, color: COMODIN.colombia, texto: COMODIN.sobreColombia },
+  { parte: 'Otros países', n: total - nac, color: COMODIN.extranjera, texto: COMODIN.sobreExtranjera },
+];
+const ramaA = providencias.filter((p) => p.rama === 'A').length;
+const rama: Parte[] = [
+  { parte: J, n: ramaA, color: COMODIN.jueces, texto: COMODIN.sobreJueces },
+  { parte: B, n: total - ramaA, color: COMODIN.abogados, texto: COMODIN.sobreAbogados },
+];
+const pct = (n: number) => `${Math.round((n / total) * 100)} %`;
+
+/* ---------- Columnas por año ---------- */
+const maxAnio = Math.max(...totalesAnio.map((t) => t.n));
+const MARGEN_IZQ = 28;
+const MARGEN_DER = 8;
+
+/** Se dibuja dos veces: ancho para escritorio y angosto para celular (el texto no se encoge). */
+function columnas(ANCHO: number, ALTO: number): string {
+const banda = (ANCHO - MARGEN_IZQ - MARGEN_DER) / anios.length;
+const insetColumna = Math.max(0, (banda - 24) / 2); // columnas de 24 px como máximo
+return svgPlot({
+  width: ANCHO,
+  height: ALTO,
+  marginTop: 22,
+  marginLeft: MARGEN_IZQ,
+  marginRight: MARGEN_DER,
+  marginBottom: 26,
+  ariaLabel: 'Decisiones por año, apiladas por rama',
+  x: { type: 'band', domain: anios.map(String), label: null, padding: 0, tickSize: 0, tickPadding: 8 },
+  y: { label: null, grid: true, ticks: Math.min(maxAnio, 4), tickFormat: 'd', domain: [0, maxAnio + 1], tickSize: 0 },
+  marks: [
+    // Jueces abajo (esquinas rectas en la base).
+    Plot.barY(porAnio.filter((d) => d.rama === J), {
+      x: 'anio', y: 'n', fill: COMODIN.jueces,
+      insetLeft: insetColumna, insetRight: insetColumna,
+      title: (d) => `${d.anio} · ${J}: ${d.n}`,
+    }),
+    // Abogados arriba: 2 px de separación y extremo redondeado de 4 px.
+    Plot.rectY(porAnio.filter((d) => d.rama === B), {
+      x: 'anio',
+      y1: (d) => porAnio.find((e) => e.anio === d.anio && e.rama === J)!.n,
+      y2: (d) => porAnio.find((e) => e.anio === d.anio && e.rama === J)!.n + d.n,
+      fill: COMODIN.abogados,
+      insetLeft: insetColumna, insetRight: insetColumna, insetBottom: 2,
+      r: 4,
+      title: (d) => `${d.anio} · ${B}: ${d.n}`,
+    }),
+    // Tapa cuadrada en la parte de abajo del bloque redondeado (solo el extremo superior queda redondo).
+    Plot.rectY(porAnio.filter((d) => d.rama === B && d.n > 0), {
+      x: 'anio',
+      y1: (d) => porAnio.find((e) => e.anio === d.anio && e.rama === J)!.n,
+      y2: (d) => porAnio.find((e) => e.anio === d.anio && e.rama === J)!.n + Math.min(d.n, 0.3),
+      fill: COMODIN.abogados,
+      insetLeft: insetColumna, insetRight: insetColumna, insetBottom: 2,
+      ariaHidden: 'true',
+    }),
+    Plot.text(totalesAnio, { x: 'anio', y: 'n', text: (d) => String(d.n), dy: -9, fill: COMODIN.tinta, fontWeight: 600, fontSize: 13 }),
+    Plot.ruleY([0], { strokeOpacity: 0.35 }),
+  ],
+});
+}
+const svgAnios = columnas(560, 290);
+const svgAniosMovil = columnas(320, 220);
+
+/* ---------- Barras segmentadas ---------- */
+function segmentada(partes: Parte[], etiqueta: string): string {
+  let acumulado = 0;
+  const bloques = partes.map((p) => {
+    const b = { ...p, x1: acumulado, x2: acumulado + p.n };
+    acumulado += p.n;
+    return b;
+  });
+  return svgPlot({
+    width: 320,
+    height: 32,
+    margin: 0,
+    ariaLabel: etiqueta,
+    x: { domain: [0, total], axis: null },
+    y: { axis: null },
+    marks: [
+      Plot.rectX(bloques, {
+        x1: 'x1', x2: 'x2', fill: 'color', r: 4, insetLeft: 1, insetRight: 1,
+        title: (d) => `${d.parte}: ${d.n} de ${total} (${pct(d.n)})`,
+      }),
+      Plot.text(bloques, {
+        x: 'x1', text: (d) => `${d.n} · ${pct(d.n)}`, fill: 'texto',
+        textAnchor: 'start', dx: 10, fontWeight: 600, fontSize: 13, frameAnchor: 'middle',
+      }),
+    ],
+    color: { type: 'identity' },
+  });
+}
+const svgOrigen = segmentada(origen, `Origen: ${nac} de Colombia y ${total - nac} de otros países`);
+const svgRama = segmentada(rama, `Rama: ${ramaA} de jueces y ${total - ramaA} de abogados o partes`);
+---
+<div class="viz">
+  <figure class="tarjeta-viz ancha">
+    <figcaption>
+      <span class="viz-titulo">Decisiones por año</span>
+      <span class="viz-sub">{anios[0]}–{anios.at(-1)}, por rama</span>
+    </figcaption>
+    <ul class="leyenda" aria-label="Leyenda">
+      <li><i class="sw jueces"></i>{J}</li>
+      <li><i class="sw abogados"></i>{B}</li>
+    </ul>
+    <div class="lienzo escritorio" set:html={svgAnios} />
+    <div class="lienzo movil" set:html={svgAniosMovil} />
+  </figure>
+
+  <figure class="tarjeta-viz">
+    <figcaption>
+      <span class="viz-titulo">Origen</span>
+      <span class="viz-sub">{total} decisiones</span>
+    </figcaption>
+    <div class="lienzo barra" set:html={svgOrigen} />
+    <ul class="leyenda" aria-label="Leyenda">
+      <li><i class="sw colombia"></i>Colombia</li>
+      <li><i class="sw extranjera"></i>Otros países</li>
+    </ul>
+  </figure>
+
+  <figure class="tarjeta-viz">
+    <figcaption>
+      <span class="viz-titulo">Rama</span>
+      <span class="viz-sub">{total} decisiones</span>
+    </figcaption>
+    <div class="lienzo barra" set:html={svgRama} />
+    <ul class="leyenda" aria-label="Leyenda">
+      <li><i class="sw jueces"></i>{J}</li>
+      <li><i class="sw abogados"></i>{B} o partes</li>
+    </ul>
+    <p class="nota">La T-323 aplica a ambas ramas; aquí se cuenta en la de jueces.</p>
+  </figure>
+
+  <details class="tabla-viz">
+    <summary>Ver los datos en tabla</summary>
+    <div class="scroll">
+      <table class="t">
+        <caption class="sr-only">Decisiones por año y por rama</caption>
+        <thead><tr><th scope="col">Año</th><th scope="col">{J}</th><th scope="col">{B}</th><th scope="col">Total</th></tr></thead>
+        <tbody>
+          {totalesAnio.map((t) => (
+            <tr>
+              <th scope="row">{t.anio}</th>
+              <td>{porAnio.find((d) => d.anio === t.anio && d.rama === J)!.n}</td>
+              <td>{porAnio.find((d) => d.anio === t.anio && d.rama === B)!.n}</td>
+              <td>{t.n}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <table class="t">
+        <caption class="sr-only">Origen y rama</caption>
+        <thead><tr><th scope="col">Grupo</th><th scope="col">Decisiones</th><th scope="col">Porcentaje</th></tr></thead>
+        <tbody>
+          {[...origen, ...rama].map((p) => (<tr><th scope="row">{p.parte}</th><td>{p.n}</td><td>{pct(p.n)}</td></tr>))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<style>
+  /* Los colores de las series están en global.css (--viz-*). */
+  .viz {
+    display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px;
+    margin-bottom: 28px;
+  }
+  .tarjeta-viz {
+    margin: 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 19px;
+    background: var(--card); display: flex; flex-direction: column; gap: 12px;
+  }
+  figcaption { display: flex; flex-direction: column; gap: 2px; }
+  .viz-titulo { font: 700 16px/1.3 var(--font); color: var(--ink); }
+  .viz-sub { font: 400 13px/1.3 var(--font); color: var(--mut); }
+  .ancha { grid-row: span 2; }
+  .lienzo.movil { display: none; }
+  /* El bloque bajo el cursor se aclara un poco para mostrar que responde. */
+  .lienzo :global([aria-hidden='true'] rect) { pointer-events: none; }
+  .lienzo :global(rect:hover) { filter: brightness(1.12); }
+
+  .sw.jueces { background: var(--viz-jueces); }
+  .sw.abogados { background: var(--viz-abogados); }
+  .sw.colombia { background: var(--viz-colombia); }
+  .sw.extranjera { background: var(--viz-extranjera); }
+  .nota { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--mut); }
+
+  .tabla-viz { grid-column: 1 / -1; font-size: 14px; }
+  .tabla-viz summary { cursor: pointer; display: inline-flex; align-items: center; min-height: var(--tactil); font: 600 14px var(--font); color: var(--vioTxt); }
+  .tabla-viz .scroll { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+  .tabla-viz th[scope='row'] { text-align: left; }
+  .tabla-viz td { font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 900px) {
+    .viz { grid-template-columns: 1fr 1fr; }
+    .tarjeta-viz.ancha { grid-column: 1 / -1; grid-row: auto; }
+  }
+  @media (max-width: 560px) {
+    .viz { grid-template-columns: 1fr; }
+    .lienzo.escritorio { display: none; }
+    .lienzo.movil { display: block; }
+  }
+</style>

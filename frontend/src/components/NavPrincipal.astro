@@ -1,0 +1,213 @@
+---
+/**
+ * Navegación principal (Figma: "Navegación principal"): barra flotante negra
+ * que queda montada sobre el borde inferior de la banda oscura de arriba.
+ * En celular se vuelve un menú desplegable (sin JavaScript queda abierta).
+ */
+import { NAV } from '../data/sitio';
+import { ruta } from '../lib/formato';
+
+interface Props {
+  /** Color de la banda sobre la que se monta la barra (mitad superior). */
+  arriba?: string;
+}
+
+const { arriba = 'var(--negro)' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const actual = Astro.url.pathname.slice(base.length).replace(/\/$/, '') || '/';
+const etiquetaActual = NAV.find((i) => i.href === actual)?.etiqueta ?? 'Menú';
+---
+<div class="navwrap" style={`--arriba:${arriba}`}>
+  <nav class="barra" aria-label="Secciones del sitio">
+    <span class="pildora" aria-hidden="true"></span>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal">
+      <span class="barras" aria-hidden="true"></span>
+      <span>{etiquetaActual}</span>
+      <span class="sr-only">: abrir el menú</span>
+    </button>
+    <ul id="menu-principal">
+      {NAV.map((item) => {
+        const destacado = 'destacado' in item && item.destacado;
+        return (
+          <li>
+            <a href={ruta(item.href)} class:list={{ michi: destacado }} aria-current={actual === item.href ? 'page' : undefined}>
+              {destacado && <img src={ruta('/iconos/destello.svg')} width="15" height="15" alt="" />}
+              {item.etiqueta}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
+</div>
+
+<style>
+  .navwrap {
+    position: relative; z-index: 10;
+    padding: 0 var(--gutter);
+    background: linear-gradient(var(--arriba) 50%, transparent 50%);
+    /* La mitad inferior de la barra se monta sobre la primera sección de la página. */
+    margin-bottom: calc(var(--nav-alto) / -2);
+  }
+  .barra {
+    position: relative;
+    max-width: 1232px; margin: 0 auto;
+    background: var(--negro2); border: 1px solid var(--gris-borde); border-radius: 14px;
+    box-shadow: 0 7px 16px rgba(0, 0, 0, 0.23);
+    padding: 0 18px; min-height: var(--nav-alto);
+    display: flex; align-items: center;
+  }
+  ul { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  a {
+    position: relative; z-index: 1;
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: var(--tactil); padding: 0 16px; border-radius: 999px;
+    color: rgba(255, 255, 255, 0.78); text-decoration: none; font: 600 14px var(--font); white-space: nowrap;
+    transition: color 0.15s ease-in;
+  }
+  /* En escritorio los botones caben en la barra de 50 px; en celular conservan los 44 px táctiles. */
+  /* Escritorio: barra compacta, del ancho de sus enlaces y centrada. */
+  @media (min-width: 901px) {
+    .barra { width: fit-content; padding: 0 6px; border-radius: 999px; }
+    ul { justify-content: center; gap: 2px; }
+    a { min-height: 32px; padding: 0 15px; font-size: 13px; }
+    a.michi { margin-left: 6px; }
+  }
+  a:hover, a:focus-visible, a[aria-current='page'] { color: #fff; }
+  /* Sin JavaScript (o en celular) la página actual se marca con el mismo fondo de la píldora. */
+  :global(html:not(.js)) a[aria-current='page'] { background: rgba(255, 255, 255, 0.16); }
+  a.michi { background: var(--vio); color: #fff; }
+  a.michi:hover { filter: brightness(1.1); }
+  a.michi[aria-current='page'] { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
+  .menu-btn { display: none; }
+
+  /* ---------- Píldora deslizante (efecto de la barra de me.muz.li) ----------
+     Marca la página actual; al pasar el cursor se desliza hasta el enlace con un
+     pequeño rebote, y al salir vuelve. Al cambiar de página arranca desde la anterior. */
+  .pildora {
+    position: absolute; top: 50%; left: 0; z-index: 0;
+    height: 32px; margin-top: -16px; width: 0;
+    border-radius: 999px; background: rgba(255, 255, 255, 0.16);
+    opacity: 0; pointer-events: none;
+    transition: transform 0.35s cubic-bezier(0.3, 1.25, 0.5, 1), width 0.35s cubic-bezier(0.3, 1.25, 0.5, 1), opacity 0.2s ease;
+  }
+  .pildora.visible { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .pildora { transition: opacity 0.2s ease; } }
+
+  @media (max-width: 900px) {
+    .barra { padding: 7px 10px; flex-direction: column; align-items: stretch; }
+    ul { flex-wrap: wrap; justify-content: center; }
+
+    :global(html.js) .menu-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      min-height: var(--tactil); padding: 0 12px; border: 0; border-radius: 8px;
+      background: transparent; color: #fff; font: 600 14px var(--font); cursor: pointer;
+    }
+    :global(html.js) ul { display: none; flex-direction: column; align-items: stretch; padding: 4px 0 6px; }
+    :global(html.js) .barra[data-abierto] ul { display: flex; }
+    :global(html.js) a { width: 100%; }
+    /* En el menú desplegable no hay píldora: la página actual lleva fondo propio. */
+    .pildora { display: none; }
+    :global(html.js) a[aria-current='page'] { background: rgba(255, 255, 255, 0.16); }
+  }
+
+  .barras, .barras::before, .barras::after {
+    display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; position: relative;
+  }
+  .barras::before, .barras::after { content: ''; position: absolute; left: 0; }
+  .barras::before { top: -6px; }
+  .barras::after { top: 6px; }
+  .barra[data-abierto] .barras { background: transparent; }
+  .barra[data-abierto] .barras::before { top: 0; transform: rotate(45deg); }
+  .barra[data-abierto] .barras::after { top: 0; transform: rotate(-45deg); }
+</style>
+
+<script>
+  const barra = document.querySelector<HTMLElement>('.barra');
+  const boton = barra?.querySelector<HTMLButtonElement>('.menu-btn');
+  if (barra && boton) {
+    boton.addEventListener('click', () => {
+      const abrir = !barra.hasAttribute('data-abierto');
+      barra.toggleAttribute('data-abierto', abrir);
+      boton.setAttribute('aria-expanded', String(abrir));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && barra.hasAttribute('data-abierto')) {
+        barra.removeAttribute('data-abierto');
+        boton.setAttribute('aria-expanded', 'false');
+        boton.focus();
+      }
+    });
+  }
+
+  // ---------- Píldora deslizante ----------
+  const pildora = barra?.querySelector<HTMLElement>('.pildora');
+  const lista = barra?.querySelector<HTMLElement>('ul');
+  const escritorio = window.matchMedia('(min-width: 901px)');
+  const CLAVE = 'qfr-pildora-desde';
+  if (barra && pildora && lista) {
+    // Michi Jurídica es un botón aparte (como "Unlock PRO" en Muzli): la píldora recorre los demás.
+    const enlaces = [...lista.querySelectorAll<HTMLAnchorElement>('a:not(.michi)')];
+    const actual = enlaces.find((a) => a.getAttribute('aria-current') === 'page') ?? null;
+
+    const mover = (a: HTMLElement | null, animar = true) => {
+      if (!escritorio.matches) return;
+      if (!a) {
+        pildora.classList.remove('visible');
+        return;
+      }
+      const rb = barra.getBoundingClientRect();
+      const ra = a.getBoundingClientRect();
+      if (!animar) pildora.style.transition = 'none';
+      pildora.style.width = `${ra.width}px`;
+      pildora.style.transform = `translateX(${ra.left - rb.left}px)`;
+      pildora.classList.add('visible');
+      if (!animar) {
+        void pildora.offsetWidth; // aplica la posición sin animar
+        pildora.style.transition = '';
+      }
+    };
+
+    const iniciar = () => {
+      // Si venimos de otra página del menú, la píldora arranca allá y se desliza hasta aquí.
+      let desde: number | null = null;
+      try {
+        const v = sessionStorage.getItem(CLAVE);
+        sessionStorage.removeItem(CLAVE);
+        desde = v === null ? null : Number(v);
+      } catch {
+        /* sin sessionStorage: sin transición entre páginas */
+      }
+      const origen = desde !== null && enlaces[desde] && enlaces[desde] !== actual ? enlaces[desde] : null;
+      if (origen && actual) {
+        mover(origen, false);
+        requestAnimationFrame(() => requestAnimationFrame(() => mover(actual)));
+      } else {
+        mover(actual, false);
+      }
+    };
+    // Las medidas dependen de la fuente: se espera a que cargue.
+    (document.fonts?.ready ?? Promise.resolve()).then(iniciar);
+
+    for (const a of enlaces) {
+      a.addEventListener('mouseenter', () => mover(a));
+      a.addEventListener('focus', () => mover(a));
+    }
+    lista.addEventListener('mouseleave', () => mover(actual));
+    lista.addEventListener('focusout', (e) => {
+      if (!lista.contains(e.relatedTarget as Node)) mover(actual);
+    });
+    // Al irse a otra página se recuerda dónde estaba la píldora.
+    for (const a of lista.querySelectorAll('a')) {
+      a.addEventListener('click', () => {
+        try {
+          if (actual) sessionStorage.setItem(CLAVE, String(enlaces.indexOf(actual)));
+        } catch {
+          /* nada */
+        }
+      });
+    }
+    window.addEventListener('resize', () => mover(actual, false));
+    escritorio.addEventListener('change', () => mover(actual, false));
+  }
+</script>

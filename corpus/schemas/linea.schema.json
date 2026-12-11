@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quien-firma-responde/schemas/linea.schema.json",
+  "title": "Datos generales de la línea jurisprudencial",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "titulo", "titulo_corto", "subtitulo", "autores", "docente", "asignatura", "programa", "universidad", "fecha", "metodo", "periodo", "punto_arquimedico", "problema_juridico", "polos", "respuesta_actual", "ramas"],
+  "$defs": {
+    "polo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["titulo", "texto"],
+      "properties": { "titulo": { "type": "string", "minLength": 1 }, "texto": { "type": "string", "minLength": 1 } }
+    },
+    "rama": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["titulo", "corto", "descripcion"],
+      "properties": { "titulo": { "type": "string", "minLength": 1 }, "corto": { "type": "string", "minLength": 1 }, "descripcion": { "type": "string", "minLength": 1 } }
+    }
+  },
+  "properties": {
+    "id": { "const": "linea" },
+    "titulo": { "type": "string", "minLength": 1 },
+    "titulo_corto": { "type": "string", "minLength": 1 },
+    "subtitulo": { "type": "string" },
+    "autores": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "docente": { "type": "string" },
+    "asignatura": { "type": "string" },
+    "programa": { "type": "string" },
+    "universidad": { "type": "string" },
+    "fecha": { "type": "string" },
+    "metodo": { "type": "string" },
+    "periodo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["desde", "hasta"],
+      "properties": { "desde": { "type": "string", "pattern": "^\\d{4}-\\d{2}$" }, "hasta": { "type": "string", "pattern": "^\\d{4}-\\d{2}$" } }
+    },
+    "punto_arquimedico": { "$ref": "_comun.schema.json#/$defs/idProvidencia" },
+    "problema_juridico": { "type": "string", "minLength": 1 },
+    "polos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["A", "B"],
+      "properties": { "A": { "$ref": "#/$defs/polo" }, "B": { "$ref": "#/$defs/polo" } }
+    },
+    "respuesta_actual": { "$ref": "_comun.schema.json#/$defs/rama" },
+    "ramas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["A", "B"],
+      "properties": { "A": { "$ref": "#/$defs/rama" }, "B": { "$ref": "#/$defs/rama" } }
+    }
+  }
+}

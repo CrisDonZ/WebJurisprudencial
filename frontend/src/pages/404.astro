@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { ruta } from '../lib/formato';
+---
+<Base titulo="Página no encontrada" descripcion="Esta página no existe.">
+  <PageHead titulo="Esta página no existe" texto="Como una sentencia inventada: la buscamos y no aparece. Revisa la dirección o vuelve al inicio." imagen="error-archivo" />
+  <div class="band">
+    <div class="wrap">
+      <a class="btn" href={ruta('/')}>Volver al inicio</a>
+    </div>
+  </div>
+</Base>

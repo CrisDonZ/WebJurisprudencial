@@ -1,0 +1,152 @@
+---
+/** Juego "¿Real o inventada?". Las citas salen de corpus/juego.json. */
+import Icono from './Icono.astro';
+import type { CitaJuego } from '../lib/tipos';
+import { jsonEnHtml, ruta } from '../lib/formato';
+
+interface Props {
+  citas: CitaJuego[];
+}
+
+const { citas } = Astro.props;
+// Al navegador solo va lo que el juego necesita.
+const datos = citas.map(({ cita, contexto, respuesta, explicacion }) => ({ cita, contexto, respuesta, explicacion }));
+const opciones = [
+  { v: 'existe', simbolo: '✓', color: 'var(--tealD)', texto: 'Existe y dice eso' },
+  { v: 'inventada', simbolo: '✕', color: '#d64545', texto: 'No existe: es inventada' },
+  { v: 'alterada', simbolo: '≈', color: '#9a7700', texto: 'Existe, pero no dice eso' },
+];
+---
+<div class="game" data-juego>
+  <script type="application/json" set:html={jsonEnHtml(datos)} />
+  <div class="play">
+    <div class="gbar">
+      <span class="gnum">Cita 1 de {citas.length}</span>
+      <div class="prog" role="progressbar" aria-label="Avance del juego" aria-valuemin="0" aria-valuemax={citas.length} aria-valuenow="0"><i></i></div>
+      <span class="gpts" aria-live="polite">0 puntos</span>
+    </div>
+    <div class="gcard">
+      <Icono nombre="jueza" />
+      <div>
+        <p class="cite">{citas[0]?.cita}</p>
+        <p class="ctx">{citas[0]?.contexto}</p>
+        <div class="opts" role="group" aria-label="¿Qué pasa con esta cita?">
+          {opciones.map((o) => (
+            <button type="button" data-v={o.v}><i style={`background:${o.color}`} aria-hidden="true">{o.simbolo}</i>{o.texto}</button>
+          ))}
+        </div>
+        <div class="fb" hidden>
+          <p class="gexp" aria-live="polite"></p>
+          <button type="button" class="btn gnext">Siguiente cita</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="end" hidden>
+    <Icono nombre="michi" />
+    <p class="sc2"></p>
+    <p class="gmsg"></p>
+    <button type="button" class="btn gagain">Jugar de nuevo</button>
+    <a class="btn alt" href={ruta('/linea')}>Leer la línea</a>
+  </div>
+</div>
+
+<style>
+  .game { max-width: 780px; margin: 0 auto; }
+  .gbar { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; font: 600 15px var(--font); }
+  .prog { flex: 1; height: 10px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+  .prog i { display: block; height: 100%; width: 0; background: var(--vio); transition: width 0.3s; }
+  .gcard { background: var(--card); border-radius: 24px; box-shadow: var(--sh); padding: clamp(20px, 4vw, 34px); display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; }
+  .gcard > :global(svg) { width: 84px; height: 110px; }
+  .cite { font: 600 clamp(19px, 2.2vw, 23px)/1.35 var(--font); margin: 0 0 8px; }
+  .ctx { color: var(--mut); margin: 0 0 18px; font-size: 16px; }
+  .opts { display: grid; gap: 10px; }
+  .opts button { min-height: 52px; text-align: left; padding: 10px 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: 500 16px var(--font); cursor: pointer; display: flex; gap: 12px; align-items: center; }
+  .opts button:hover:not(:disabled) { border-color: var(--vio); }
+  .opts button i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; color: #fff; }
+  .opts button.ok { border-color: var(--tealD); background: #d3f3ef; color: var(--tinta); }
+  .opts button.bad { border-color: var(--coral); background: #ffdede; color: var(--tinta); }
+  .opts button:disabled { cursor: default; }
+  .fb { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--soft); }
+  .fb p { margin: 0 0 10px; }
+  .end { text-align: center; }
+  .end > :global(svg) { width: 140px; height: 180px; }
+  .sc2 { font: 700 52px/1 var(--font); margin: 6px 0; max-width: none; }
+  .gmsg { margin: 0 auto 18px; }
+  @media (max-width: 560px) { .gcard { grid-template-columns: 1fr; } .gcard > :global(svg) { display: none; } }
+</style>
+
+<script>
+  type Cita = { cita: string; contexto: string; respuesta: string; explicacion: string };
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-juego]')) {
+    const citas: Cita[] = JSON.parse(raiz.querySelector('script[type="application/json"]')?.textContent ?? '[]');
+    const $ = <T extends Element>(sel: string) => raiz.querySelector<T>(sel)!;
+    const play = $<HTMLElement>('.play');
+    const fin = $<HTMLElement>('.end');
+    const opciones = [...raiz.querySelectorAll<HTMLButtonElement>('.opts button')];
+    const retro = $<HTMLElement>('.fb');
+    const siguiente = $<HTMLButtonElement>('.gnext');
+    const barra = $<HTMLElement>('.prog');
+    let i = 0;
+    let puntos = 0;
+
+    const textoPuntos = () => `${puntos} ${puntos === 1 ? 'punto' : 'puntos'}`;
+
+    function mostrar() {
+      const c = citas[i];
+      $('.cite').textContent = c.cita;
+      $('.ctx').textContent = c.contexto;
+      for (const b of opciones) { b.disabled = false; b.className = ''; }
+      retro.hidden = true;
+      $('.gnum').textContent = `Cita ${i + 1} de ${citas.length}`;
+      $<HTMLElement>('.prog i').style.width = `${(i / citas.length) * 100}%`;
+      barra.setAttribute('aria-valuenow', String(i));
+      $('.gpts').textContent = textoPuntos();
+    }
+
+    raiz.querySelector('.opts')?.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('button');
+      if (!b || b.disabled) return;
+      const c = citas[i];
+      const acierto = b.dataset.v === c.respuesta;
+      for (const x of opciones) {
+        x.disabled = true;
+        if (x.dataset.v === c.respuesta) x.className = 'ok';
+      }
+      if (!acierto) b.className = 'bad';
+      if (acierto) puntos++;
+      $('.gexp').textContent = (acierto ? '¡Bien! ' : 'No exactamente. ') + c.explicacion;
+      retro.hidden = false;
+      $('.gpts').textContent = textoPuntos();
+      siguiente.textContent = i === citas.length - 1 ? 'Ver resultado' : 'Siguiente cita';
+      siguiente.focus();
+    });
+
+    siguiente.addEventListener('click', () => {
+      i++;
+      if (i < citas.length) {
+        mostrar();
+        $<HTMLElement>('.cite').scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      play.hidden = true;
+      fin.hidden = false;
+      $('.sc2').textContent = `${puntos} / ${citas.length}`;
+      const ratio = puntos / citas.length;
+      $('.gmsg').textContent =
+        ratio >= 0.9 ? 'Tienes ojo de magistrada: ninguna cita falsa pasa por tu escritorio.'
+        : ratio >= 0.6 ? 'Vas bien. Recuerda: aunque la sentencia exista, hay que leer qué dice.'
+        : 'Revisar antes de firmar se aprende. Lee la cartilla y vuelve a intentarlo.';
+      $<HTMLButtonElement>('.gagain').focus();
+    });
+
+    $<HTMLButtonElement>('.gagain').addEventListener('click', () => {
+      i = 0;
+      puntos = 0;
+      fin.hidden = true;
+      play.hidden = false;
+      mostrar();
+    });
+  }
+</script>

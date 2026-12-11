@@ -1,0 +1,106 @@
+[
+  {
+    "id": "juego-1",
+    "cita": "Sentencia T-323 de 2024 de la Corte Constitucional",
+    "contexto": "Un abogado la cita para decir que la Corte fijó criterios para el uso de IA en la Rama Judicial.",
+    "respuesta": "existe",
+    "explicacion": "Existe y dice eso. Es la sentencia fundadora de la línea: fija 12 criterios para usar IA en la justicia.",
+    "relacionados": [
+      "prov-8"
+    ]
+  },
+  {
+    "id": "juego-2",
+    "cita": "Sentencia SP414-2023 de la Corte Suprema de Justicia",
+    "contexto": "Aparece citada en una sentencia condenatoria del Juzgado 21 Penal del Circuito de Bogotá (2025).",
+    "respuesta": "inventada",
+    "explicacion": "No existe. Es una de las sentencias inexistentes de esa condena, que luego anuló el Tribunal Superior de Bogotá.",
+    "relacionados": [
+      "prov-14",
+      "prov-18"
+    ]
+  },
+  {
+    "id": "juego-3",
+    "cita": "Frases de las sentencias STC13560-2023 y STC4734-2025",
+    "contexto": "El Tribunal Superior de Sincelejo las usó para ordenar el archivo de un proceso ejecutivo (2025).",
+    "respuesta": "alterada",
+    "explicacion": "Las sentencias existen, pero esas frases no aparecen en ellas. Por eso la Corte Suprema anuló la decisión en la STC17832-2025.",
+    "relacionados": [
+      "prov-12",
+      "prov-15"
+    ]
+  },
+  {
+    "id": "juego-4",
+    "cita": "Artículo 454B del Código Penal español",
+    "contexto": "Un abogado lo cita en una denuncia ante el Tribunal Superior de Justicia de Navarra (2024).",
+    "respuesta": "alterada",
+    "explicacion": "El artículo 454B existe, pero es del Código Penal colombiano, no del español. ChatGPT se lo dio como si fuera español; el abogado se disculpó y no fue sancionado.",
+    "relacionados": [
+      "prov-9"
+    ]
+  },
+  {
+    "id": "juego-5",
+    "cita": "Auto AC739-2026 de la Corte Suprema de Justicia",
+    "contexto": "Se cita como la decisión que multó a un abogado por presentar citas inexistentes.",
+    "respuesta": "existe",
+    "explicacion": "Existe y dice eso. Es el punto arquimédico de la línea: multa de 15 SMLMV y compulsa disciplinaria.",
+    "relacionados": [
+      "prov-19"
+    ]
+  },
+  {
+    "id": "juego-6",
+    "cita": "Diez sentencias de casación de la Corte Suprema",
+    "contexto": "Un abogado las cita en un recurso extraordinario de revisión resuelto por la Corte en 2026.",
+    "respuesta": "inventada",
+    "explicacion": "No existen. Eso fue lo que sancionó la Corte Suprema en el AC739-2026.",
+    "relacionados": [
+      "prov-19"
+    ]
+  },
+  {
+    "id": "juego-7",
+    "cita": "Numerales 7 y 8 del artículo 355 del Código General del Proceso",
+    "contexto": "El mismo abogado los transcribe en su escrito de subsanación del recurso.",
+    "respuesta": "alterada",
+    "explicacion": "La norma existe, pero el abogado modificó su texto. Es el tercer tipo de alucinación: norma alterada.",
+    "relacionados": [
+      "prov-19",
+      "norma-cgp"
+    ]
+  },
+  {
+    "id": "juego-8",
+    "cita": "Artículo 33, numeral 10, de la Ley 1123 de 2007",
+    "contexto": "Se cita para decir que es falta disciplinaria hacer citas inexactas, inexistentes o fuera de contexto.",
+    "respuesta": "existe",
+    "explicacion": "Existe y dice eso. Es la norma por la que se compulsan copias contra los abogados que citan fuentes falsas.",
+    "relacionados": [
+      "norma-ley1123",
+      "prov-19"
+    ]
+  },
+  {
+    "id": "juego-9",
+    "cita": "Cuatro fallos del Consejo de Estado",
+    "contexto": "Se citan en un recurso extraordinario de unificación de jurisprudencia (2026).",
+    "respuesta": "inventada",
+    "explicacion": "No existen. Tres radicados correspondían a otros procesos sin relación. El Consejo de Estado rechazó el recurso.",
+    "relacionados": [
+      "prov-22"
+    ]
+  },
+  {
+    "id": "juego-10",
+    "cita": "Mata v. Avianca, Inc. (Nueva York, 2023)",
+    "contexto": "Se cita como el caso en que se sancionó a abogados por presentar precedentes inventados por ChatGPT.",
+    "respuesta": "existe",
+    "explicacion": "Existe y dice eso. Multa de 5.000 dólares; es la fundadora internacional y la cita el AC739-2026.",
+    "relacionados": [
+      "prov-3"
+    ]
+  }
+]

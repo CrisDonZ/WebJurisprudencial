@@ -1,0 +1,25 @@
+# Cabeceras de seguridad para Cloudflare Pages (SEG-02). Son las mismas que frontend/nginx/*.conf:
+# si cambias algo aquí, cámbialo allí (y al revés). Justificación de cada directiva: README.md.
+#
+# __API_ORIGIN__ es un MARCADOR: `npm run build` lo reemplaza en dist/_headers por el origen de
+# PUBLIC_API_URL (ej. https://qfr-api.onrender.com, sin ruta ni barra final). Si publicas dist/ sin
+# ese script, reemplázalo a mano por la URL de la API en Render; si no, Michi no podrá conectarse.
+#
+# Las reglas se aplican en orden: /recursos/* va DESPUÉS de /* y quita (!) la CSP y el
+# X-Frame-Options generales antes de poner los suyos (si no, Cloudflare uniría las dos CSP).
+# Máximo 2000 caracteres por línea.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src __API_ORIGIN__; frame-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  X-Frame-Options: DENY
+
+/recursos/*
+  ! Content-Security-Policy
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-xjlJgiNNO8sDlzp0bqB9YU2taJHG/2u7CUCIuHZghD4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'
+  X-Frame-Options: SAMEORIGIN

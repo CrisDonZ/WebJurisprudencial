@@ -1,0 +1,20 @@
+# Node / Astro
+node_modules/
+frontend/dist/
+frontend/.astro/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+*.log

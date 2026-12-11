@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quien-firma-responde/schemas/escalones.schema.json",
+  "title": "Escalones de severidad en otros países",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "orden", "nivel", "casos", "severidad", "color", "providencias"],
+    "properties": {
+      "id": { "type": "string", "pattern": "^escalon-[a-z-]+$" },
+      "orden": { "type": "integer", "minimum": 1 },
+      "nivel": { "$ref": "_comun.schema.json#/$defs/texto" },
+      "casos": { "$ref": "_comun.schema.json#/$defs/texto" },
+      "severidad": { "type": "number", "minimum": 0, "maximum": 100 },
+      "color": { "$ref": "_comun.schema.json#/$defs/color" },
+      "providencias": { "type": "array", "minItems": 1, "items": { "$ref": "_comun.schema.json#/$defs/idProvidencia" }, "uniqueItems": true }
+    }
+  }
+}

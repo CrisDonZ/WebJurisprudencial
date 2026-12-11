@@ -1,0 +1,27 @@
+{
+  "name": "quien-firma-responde-frontend",
+  "type": "module",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Sitio estático de la línea jurisprudencial «Quien firma, responde».",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/csp.ts",
+    "preview": "astro preview",
+    "check": "astro check",
+    "corpus:validar": "node scripts/validar-corpus.ts",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@observablehq/plot": "^0.6.19",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "astro": "^7.5.0",
+    "linkedom": "^0.18.15"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.5",
+    "typescript": "^6.0.3"
+  }
+}

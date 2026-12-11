@@ -1,0 +1,68 @@
+---
+/**
+ * "¿Y en otros países?" con Observable Plot: una barra horizontal por escalón,
+ * de la sanción más leve a la más severa, en una escala secuencial violeta
+ * (claro → oscuro = menos → más severo). Bajo cada barra, los casos.
+ * El orden y el largo son elaboración propia (lo dice la página): por eso no
+ * hay eje numérico.
+ */
+import * as Plot from '@observablehq/plot';
+import type { Escalon } from '../lib/tipos';
+import { svgPlot, COMODIN, comodinSecuencial } from '../lib/plot';
+
+interface Props {
+  escalones: Escalon[];
+}
+
+const { escalones } = Astro.props;
+const n = escalones.length;
+const paso = (e: Escalon) => comodinSecuencial(Math.max(1, Math.min(8, Math.round(((e.orden - 1) / Math.max(1, n - 1)) * 7) + 1)));
+
+function grafica(movil: boolean): string {
+  const fila = movil ? 52 : 50;
+  return svgPlot({
+    width: movil ? 340 : 620,
+    height: n * fila + 6,
+    marginTop: 4,
+    marginBottom: 2,
+    marginLeft: movil ? 108 : 160,
+    marginRight: 8,
+    ariaLabel: `Escalones de severidad en otros países, de menor a mayor: ${escalones.map((e) => e.nivel).join(', ')}`,
+    x: { domain: [0, 100], axis: null },
+    y: { domain: escalones.map((e) => e.nivel), tickSize: 0, tickPadding: 12, label: null },
+    color: { type: 'identity' },
+    marks: [
+      // Barra de 18 px con esquinas de 4 px.
+      Plot.barX(escalones, {
+        x: 'severidad', y: 'nivel', fill: paso, r: 4,
+        insetTop: 6, insetBottom: fila - 24,
+        title: (e) => `${e.nivel}: ${e.casos}`,
+      }),
+      Plot.text(escalones, {
+        x: 0, y: 'nivel', text: 'casos', textAnchor: 'start', dy: fila / 2 - 14,
+        fill: COMODIN.tinta, fillOpacity: 0.78, fontSize: movil ? 11 : 12,
+        lineWidth: movil ? 22 : 40,
+      }),
+    ],
+  });
+}
+
+const escritorio = grafica(false);
+const movil = grafica(true);
+---
+<figure class="escalones">
+  <div class="lienzo escritorio" set:html={escritorio} />
+  <div class="lienzo movil" set:html={movil} />
+  <figcaption class="small">Color más intenso = sanción más severa. Pasa el cursor sobre una barra para ver sus casos.</figcaption>
+</figure>
+
+<style>
+  .escalones { margin: 0; }
+  .lienzo.movil { display: none; }
+  .lienzo :global(text) { font-weight: 500; }
+  figcaption { margin-top: 8px; }
+  @media (max-width: 700px) {
+    .lienzo.escritorio { display: none; }
+    .lienzo.movil { display: block; }
+  }
+</style>

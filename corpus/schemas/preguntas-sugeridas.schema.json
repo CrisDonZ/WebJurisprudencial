@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quien-firma-responde/schemas/preguntas-sugeridas.schema.json",
+  "title": "Preguntas sugeridas de Michi Jurídica",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "pregunta"],
+    "properties": {
+      "id": { "type": "string", "pattern": "^sugerida-[1-9][0-9]*$" },
+      "pregunta": { "type": "string", "minLength": 1, "maxLength": 600 }
+    }
+  }
+}

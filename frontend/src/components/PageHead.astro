@@ -1,0 +1,113 @@
+---
+/**
+ * Banda de color con el título de cada sección y una foto de su tema.
+ * Las fotos viven en public/img/ en dos tamaños (<nombre>-640.webp y <nombre>-1200.webp);
+ * autores y licencias en public/img/CREDITOS.md.
+ */
+import { ruta } from '../lib/formato';
+
+/** Fotos disponibles para la cabecera: ancho y alto de la versión de 1200 px (reservan el espacio). */
+const FOTOS = {
+  'linea-biblioteca': [1200, 800],
+  'sentencias-mazo': [1200, 615],
+  'juego-lupa': [1200, 800],
+  'michi-gato': [1200, 695],
+  'cartilla-paginas': [1200, 800],
+  'error-archivo': [1200, 800],
+} as const;
+
+export type FotoCabecera = keyof typeof FOTOS;
+
+interface Props {
+  titulo: string;
+  texto: string;
+  /** Color de fondo. Si no se pasa, la cabecera usa el morado claro del sitio (--morado-claro). */
+  fondo?: string;
+  /** Foto de la cabecera (nombre base en public/img/, sin tamaño ni extensión). */
+  imagen: FotoCabecera;
+  /** Texto alternativo. Vacío por defecto: la foto es decorativa y el título ya dice de qué va la página. */
+  alt?: string;
+  /** `object-position` del recorte, para que el motivo no se corte en ningún ancho. */
+  posicion?: string;
+}
+
+const { titulo, texto, fondo, imagen, alt = '', posicion = '50% 50%' } = Astro.props;
+const [ancho, alto] = FOTOS[imagen];
+const src = (w: number) => ruta(`/img/${imagen}-${w}.webp`);
+---
+<div class:list={['phead', { blanca: !fondo }]} style={fondo ? `background:${fondo}` : undefined}>
+  <div class="wrap">
+    <div>
+      <h1><span class="linea"><span style="--i:1">{titulo}</span></span></h1>
+      <p>{texto}</p>
+    </div>
+    <figure class="phead-foto">
+      <img
+        src={src(1200)}
+        srcset={`${src(640)} 640w, ${src(1200)} 1200w`}
+        sizes="(max-width: 720px) 100vw, 54vw"
+        alt={alt}
+        width={ancho}
+        height={alto}
+        decoding="async"
+        fetchpriority="high"
+        style={`object-position:${posicion}`}
+      />
+    </figure>
+  </div>
+</div>
+
+<script>
+  /*
+   * Entrada de la foto (difuminado, CSS en global.css: .phead-foto.foto-lista).
+   * - Espera a que la imagen esté decodificada (img.decode()) para que el difuminado no
+   *   descubra un hueco vacío; fetchpriority="high" solo adelanta la descarga, no la
+   *   garantiza en redes lentas. Tope de 1,2 s: si tarda más, entra igual (con el fondo).
+   * - Espera a que la foto esté a la vista (en celular va bajo el texto y podría quedar
+   *   bajo el pliegue): IntersectionObserver.
+   * - Arranca 200 ms después de que empiece a subir la línea del título: lee el tiempo de
+   *   su animación y calcula el retraso que falta (--retraso).
+   */
+  const ESPERA_MAX = 1200;
+  const TRAS_TITULO = 200;
+
+  for (const fig of document.querySelectorAll<HTMLElement>('.phead-foto')) {
+    const img = fig.querySelector('img');
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!img || quieto || !('IntersectionObserver' in window)) {
+      fig.classList.add('foto-lista', 'foto-hecha');
+      continue;
+    }
+
+    const titulo = fig.closest('.phead')?.querySelector<HTMLElement>('.linea > span');
+    const retraso = (): number => {
+      const anim = titulo?.getAnimations()[0];
+      const t = anim?.currentTime;
+      if (anim && typeof t === 'number') {
+        const inicioTitulo = Number(anim.effect?.getTiming().delay ?? 0);
+        return Math.max(0, inicioTitulo + TRAS_TITULO - t);
+      }
+      return 0;
+    };
+
+    const cargada = Promise.race([
+      img.decode().catch(() => undefined),
+      new Promise((ok) => setTimeout(ok, ESPERA_MAX)),
+    ]);
+    const visible = new Promise<void>((ok) => {
+      const obs = new IntersectionObserver((entradas) => {
+        if (entradas.some((e) => e.isIntersecting)) {
+          obs.disconnect();
+          ok();
+        }
+      });
+      obs.observe(fig);
+    });
+
+    Promise.all([cargada, visible]).then(() => {
+      img.addEventListener('animationend', () => fig.classList.add('foto-hecha'), { once: true });
+      fig.style.setProperty('--retraso', `${Math.round(retraso())}ms`);
+      fig.classList.add('foto-lista');
+    });
+  }
+</script>

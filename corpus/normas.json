@@ -1,0 +1,58 @@
+[
+  {
+    "id": "norma-constitucion",
+    "nombre": "Constitución Política",
+    "aplica_a": "Todos",
+    "que_dice": "Debido proceso (art. 29), buena fe (art. 83), deber de colaborar con la justicia (art. 95.7), independencia judicial (art. 228) y competencia de la Comisión Nacional de Disciplina Judicial (art. 257A).",
+    "color": "#ffd23f",
+    "referencia": "ref-10"
+  },
+  {
+    "id": "norma-ley270",
+    "nombre": "Ley 270 de 1996",
+    "aplica_a": "Rama Judicial",
+    "que_dice": "Art. 95: la tecnología en la justicia debe garantizar autenticidad, veracidad e integridad.",
+    "color": "#8ee8df",
+    "referencia": "ref-3"
+  },
+  {
+    "id": "norma-ley2213",
+    "nombre": "Ley 2213 de 2022",
+    "aplica_a": "Todos",
+    "que_dice": "Uso permanente de las TIC en las actuaciones judiciales. No regula la IA generativa.",
+    "color": "#9cc2ff",
+    "referencia": "ref-7"
+  },
+  {
+    "id": "norma-cgp",
+    "nombre": "Código General del Proceso",
+    "aplica_a": "Partes y apoderados",
+    "que_dice": "Lealtad y buena fe (art. 78); se presume temeridad por citas intencionalmente inexactas (art. 79 núm. 6); costas y multa de 10 a 50 SMLMV (art. 81).",
+    "color": "#ffb3b3",
+    "referencia": "ref-5"
+  },
+  {
+    "id": "norma-ley1123",
+    "nombre": "Ley 1123 de 2007",
+    "aplica_a": "Abogados",
+    "que_dice": "Deber de colaborar lealmente (art. 28 núm. 6). Es falta citar de forma inexacta, inexistente o fuera de contexto (art. 33 núm. 10).",
+    "color": "#ffb3b3",
+    "referencia": "ref-4"
+  },
+  {
+    "id": "norma-ley1952",
+    "nombre": "Ley 1952 de 2019",
+    "aplica_a": "Jueces",
+    "que_dice": "Código General Disciplinario que aplican las comisiones de disciplina judicial.",
+    "color": "#8ee8df",
+    "referencia": "ref-6"
+  },
+  {
+    "id": "norma-pcsja24-12243",
+    "nombre": "Acuerdo PCSJA24-12243",
+    "aplica_a": "Rama Judicial",
+    "que_dice": "Lineamientos del Consejo Superior de la Judicatura (desde el 16/12/2024): la IA no suple la valoración probatoria ni la decisión.",
+    "color": "#c9bfff",
+    "referencia": "ref-9"
+  }
+]

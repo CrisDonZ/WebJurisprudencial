@@ -1,0 +1,22 @@
+---
+/** Barra de identidad del proyecto (Figma: "Identidad del proyecto", 72 px, #121212). */
+import { ruta } from '../lib/formato';
+---
+<header class="identidad">
+  <a href={ruta('/')} aria-label="Quien firma, responde · Inicio">Quien firma, <b>responde</b></a>
+</header>
+
+<style>
+  .identidad {
+    display: flex; align-items: center; justify-content: flex-start;
+    /* Alineado con el contenido (mismo margen que el pie de página). */
+    min-height: 72px; padding: 0 max(var(--gutter), calc((100% - 1248px) / 2));
+    background: var(--negro);
+  }
+  a {
+    color: #fff; text-decoration: none;
+    font: 700 26px/34px var(--font-display); font-stretch: 112%; letter-spacing: -0.6px; white-space: nowrap;
+  }
+  b { font-weight: 700; color: #dadada; }
+  @media (max-width: 420px) { a { font-size: 19px; } }
+</style>

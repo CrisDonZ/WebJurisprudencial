@@ -1,0 +1,25 @@
+---
+/** Pie de página (Figma: "Pie de página"). */
+import { getCorpus } from '../lib/corpus';
+
+const { linea } = getCorpus();
+---
+<footer class="pie">
+  <div>
+    <p class="nombre">{linea.titulo_corto}</p>
+    <p class="sub">{linea.subtitulo}</p>
+  </div>
+  <p class="inst">Línea jurisprudencial · {linea.universidad}</p>
+</footer>
+
+<style>
+  .pie {
+    background: var(--negro);
+    padding: 28px max(var(--gutter), calc((100% - 1248px) / 2));
+    display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap;
+  }
+  p { margin: 0; max-width: none; }
+  .nombre { font: 700 16px/normal var(--font-display); font-stretch: 112%; color: #fff; }
+  .sub { margin-top: 5px; font: 400 13px/normal var(--font); color: #dadada; }
+  .inst { font: 500 13px/normal var(--font); color: #dadada; }
+</style>

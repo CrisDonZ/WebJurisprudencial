@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quien-firma-responde/schemas/normas.schema.json",
+  "title": "Marco normativo",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "nombre", "aplica_a", "que_dice", "color", "referencia"],
+    "properties": {
+      "id": { "$ref": "_comun.schema.json#/$defs/idNorma" },
+      "nombre": { "$ref": "_comun.schema.json#/$defs/texto" },
+      "aplica_a": { "$ref": "_comun.schema.json#/$defs/texto" },
+      "que_dice": { "$ref": "_comun.schema.json#/$defs/texto" },
+      "color": { "$ref": "_comun.schema.json#/$defs/color" },
+      "referencia": { "$ref": "_comun.schema.json#/$defs/idReferencia" }
+    }
+  }
+}

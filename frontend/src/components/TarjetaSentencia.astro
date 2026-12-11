@@ -1,0 +1,219 @@
+---
+/**
+ * Tarjeta de una decisión con forma de carpeta de archivo. Su id es el id del
+ * corpus (prov-19), así /sentencias#prov-19 la abre directamente (lo usan el
+ * chat de Michi y la gráfica de la línea para las fuentes).
+ *
+ * Cerrada: el fondo violeta de la carpeta con su pestaña (año y rama), el borde
+ * de una hoja que asoma y la tapa frontal lila con país, fecha, título y
+ * corporación. Al abrirla (clase .abierta, que pone el script de la página):
+ *   1. la tapa gira en 3D hacia adelante sobre su borde inferior (rotateX con
+ *      perspectiva) y se queda un poco inclinada;
+ *   2. la hoja de dentro sube y se ladea un poco;
+ *   3. el detalle completo se despliega como un documento (fila 0fr → 1fr).
+ * Al cerrarla (clase .usada sin .abierta) la tapa vuelve a su sitio.
+ * El detalle oculto lleva inert, y el botón real usa aria-expanded y aria-controls.
+ */
+import type { Providencia } from '../lib/tipos';
+import { fechaCorta, normalizar } from '../lib/formato';
+
+interface Props {
+  p: Providencia;
+  /** "Jueces" o "Abogados". */
+  rama: string;
+}
+
+const { p, rama } = Astro.props;
+const busqueda = normalizar([p.nombre, p.detalle, p.corporacion, p.radicado ?? '', fechaCorta(p.fecha), p.posicion, p.hechos, p.regla, p.pais, rama].join(' '));
+---
+<article data-revelar class:list={['sc', p.rama === 'A' ? 'rama-a' : 'rama-b']} id={p.id} data-r={p.rama} data-e={p.ambito} data-t={busqueda} aria-labelledby={`t-${p.id}`}>
+  <p class="pestana"><span>{p.fecha.slice(0, 4)}</span><span class="pestana-sep" aria-hidden="true">·</span><span>{rama}</span></p>
+
+  <div class="bolsillo">
+    <span class="hoja" aria-hidden="true"></span>
+    <div class="tapa">
+      <div class="chips">
+        <span class="chip-c">{p.pais}</span>
+        <span class="chip-c">{fechaCorta(p.fecha)}</span>
+        {p.dominante && <span class="dominante">Hito dominante</span>}
+      </div>
+      <h3 id={`t-${p.id}`}>{p.nombre}</h3>
+      <p class="sub">{p.detalle}<span class="pos">{p.posicion}</span></p>
+    </div>
+  </div>
+
+  <div class="more" id={`mas-${p.id}`} inert>
+    <div class="more-in">
+      <div class="doc">
+        <p class="corp">{p.corporacion}</p>
+        <p><b>Qué pasó.</b> {p.hechos}</p>
+        <p><b>Qué se decidió.</b> {p.regla}</p>
+        {p.radicado && <p class="rad"><b>Radicado o cita:</b> {p.radicado}</p>}
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="tg" aria-expanded="false" aria-controls={`mas-${p.id}`}>
+    <span class="tg-txt">Ver ficha</span>
+    <svg class="tg-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </button>
+</article>
+
+<style>
+  .sc {
+    /* Fondo y pestaña de la carpeta: violeta del sitio en los dos temas. */
+    --carpeta: var(--vio);
+    --carpeta-osc: light-dark(#4a24b8, #3d1f9a);
+    /* Tapa frontal: lila claro (morado-claro) o lila oscuro en modo oscuro. */
+    --tapa: light-dark(var(--morado-claro), #2a2342);
+    --tapa-borde: light-dark(#cfc3fb, #43386a);
+    --tapa-tinta: light-dark(var(--tinta), #f1edff);
+    --tapa-suave: light-dark(#3f3566, #c9bff0);
+    /* Hoja de papel de dentro. */
+    --papel: light-dark(#ffffff, #1b1726);
+    --papel-raya: light-dark(#e6e0fb, #322a4d);
+    --papel-tinta: light-dark(var(--tinta), #ece8f7);
+    /* Hoja que asoma: papel claro también en modo oscuro, para que se lea como hoja. */
+    --hoja: light-dark(#ffffff, #d6ccf7);
+    --hoja-raya: light-dark(#e6e0fb, #b7a9ea);
+    --curva: cubic-bezier(0.22, 1, 0.36, 1);
+
+    position: relative;
+    display: flex; flex-direction: column;
+    margin-top: 26px;               /* sitio para la pestaña */
+    padding: 10px 10px 10px;
+    background: var(--carpeta);
+    border-radius: 0 12px 12px 12px;
+    box-shadow: 0 1px 0 var(--carpeta-osc), 0 10px 22px -16px rgba(29, 15, 82, 0.7);
+    scroll-margin-top: 48px;
+    transition: box-shadow 0.35s ease;
+  }
+  .sc.rama-b { --carpeta: #7a3fc4; }  /* abogados: violeta más cálido */
+  .sc.abierta { box-shadow: 0 1px 0 var(--carpeta-osc), 0 22px 36px -18px rgba(29, 15, 82, 0.75); }
+  .sc:target { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  /* Pestaña: sale del borde superior izquierdo, con el lado derecho en rampa. */
+  .pestana {
+    position: absolute; left: 0; bottom: 100%;
+    display: flex; align-items: center; gap: 6px;
+    height: 26px; margin: 0; padding: 0 10px 0 12px;
+    background: var(--carpeta); color: #fff;
+    border-radius: 9px 0 0 0;
+    font: 700 12px/1 var(--font); letter-spacing: 0.04em; text-transform: uppercase;
+    max-width: none;
+  }
+  .pestana::after {
+    content: ''; position: absolute; left: 100%; bottom: 0;
+    width: 18px; height: 100%;
+    background: var(--carpeta);
+    clip-path: polygon(0 0, 30% 0, 100% 100%, 0 100%);
+    border-top-right-radius: 6px;
+  }
+  .pestana-sep { opacity: 0.7; }
+
+  /* Bolsillo: escena 3D de la hoja y la tapa. */
+  .bolsillo { position: relative; margin-top: 12px; perspective: 900px; perspective-origin: 50% 0; }
+  .hoja {
+    position: absolute; z-index: 0; inset: -10px 10px 24px 14px;
+    border-radius: 5px;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 9px, var(--hoja-raya) 9px 10px) 12px 14px / calc(100% - 24px) 40px no-repeat,
+      var(--hoja);
+    box-shadow: 0 1px 3px rgba(20, 8, 64, 0.3);
+    transform-origin: 50% 100%;
+    transition: transform 0.55s var(--curva) 0.1s;
+  }
+  .tapa {
+    position: relative; z-index: 1;
+    padding: 12px 14px 14px;
+    background: var(--tapa);
+    border: 1px solid var(--tapa-borde);
+    border-radius: 8px;
+    color: var(--tapa-tinta);
+    transform-origin: 50% 100%;
+    backface-visibility: hidden;
+    box-shadow: 0 -2px 6px -3px rgba(20, 8, 64, 0.35);
+  }
+  /* Abierta: la tapa se abre hacia adelante y la hoja sube. */
+  .sc.abierta .tapa { animation: tapa-abrir 0.8s var(--curva) both; }
+  .sc.usada:not(.abierta) .tapa { animation: tapa-cerrar 0.45s var(--curva) both; }
+  .sc.abierta .hoja { transform: translateY(-14px) rotate(-1.5deg); }
+  @keyframes tapa-abrir {
+    0% { transform: rotateX(0deg); box-shadow: 0 -2px 6px -3px rgba(20, 8, 64, 0.35); }
+    45% { transform: rotateX(-34deg); box-shadow: 0 -14px 22px -8px rgba(20, 8, 64, 0.5); }
+    100% { transform: rotateX(-9deg); box-shadow: 0 -8px 14px -8px rgba(20, 8, 64, 0.45); }
+  }
+  @keyframes tapa-cerrar {
+    from { transform: rotateX(-9deg); }
+    to { transform: rotateX(0deg); }
+  }
+  /* Microinteracción: al pasar el ratón la carpeta se entreabre. */
+  @media (hover: hover) {
+    .sc:not(.abierta):not(.usada) .tapa { transition: transform 0.35s var(--curva); }
+    .sc:not(.abierta):hover .tapa { transform: rotateX(-7deg); }
+    .sc:not(.abierta):hover .hoja { transform: translateY(-4px); }
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .chip-c, .dominante {
+    display: inline-block; padding: 2px 8px; border-radius: 5px;
+    font: 600 12px/1.45 var(--font); letter-spacing: 0.01em;
+  }
+  .chip-c { background: light-dark(#ffffff, #3a3058); color: light-dark(#2a1673, #f1edff); }
+  .dominante { background: #ffc800; color: #3d2c00; }
+
+  h3 {
+    margin: 0 0 8px;
+    font: 700 16.5px/1.2 var(--font); letter-spacing: -0.015em;
+    color: var(--tapa-tinta); text-wrap: balance;
+  }
+  .sub {
+    margin: 0; padding-left: 10px; border-left: 2px solid var(--vio);
+    font: 400 13.5px/1.4 var(--font); color: var(--tapa-suave);
+  }
+  .pos { display: block; margin-top: 3px; font-size: 13px; font-weight: 700; color: var(--tapa-tinta); }
+
+  /* Detalle: la hoja completa se despliega (fila 0fr → 1fr) y sube un poco. */
+  .more {
+    display: grid; grid-template-rows: 0fr; opacity: 0;
+    transition: grid-template-rows 0.5s var(--curva), opacity 0.3s ease, margin 0.5s var(--curva);
+  }
+  .more-in { overflow: hidden; }
+  .doc {
+    padding: 12px 14px 4px;
+    background: var(--papel); color: var(--papel-tinta);
+    border-radius: 6px;
+    border-top: 3px solid light-dark(var(--lila), #5a46a8);
+    font-size: 14px; line-height: 1.55;
+    transform: translateY(-10px);
+    transition: transform 0.55s var(--curva);
+  }
+  .doc p { margin: 0 0 0.6em; max-width: none; }
+  .corp { font-weight: 600; color: light-dark(#4a24b8, #c9bbff); }
+  .rad { font-size: 13px; overflow-wrap: anywhere; }
+  .sc.abierta .more {
+    grid-template-rows: 1fr; opacity: 1; margin-top: 10px;
+    transition-delay: 0.22s, 0.22s, 0.22s;
+  }
+  .sc.abierta .doc { transform: none; transition-delay: 0.22s; }
+
+  /* Botón de ancho completo en la base de la carpeta. */
+  .tg {
+    margin-top: 10px; width: 100%; min-height: var(--tactil);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: rgba(255, 255, 255, 0.12); color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 8px;
+    font: 700 14px var(--font); cursor: pointer;
+    transition: background-color 0.2s, transform 0.15s;
+  }
+  .tg:hover { background: rgba(255, 255, 255, 0.22); }
+  .tg:active { transform: translateY(1px); }
+  .tg:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--carpeta-osc); }
+  .tg-ico { transition: transform 0.35s ease; }
+  .sc.abierta .tg-ico { transform: rotate(180deg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sc.abierta .tapa, .sc.usada:not(.abierta) .tapa { animation: none; transform: none; }
+    .sc.abierta .hoja { transform: translateY(-8px); }
+  }
+</style>

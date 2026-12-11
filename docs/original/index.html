@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quien firma, responde</title>
+<meta name="claude:search" content="Sitio web con varias secciones sobre una línea jurisprudencial colombiana: la responsabilidad procesal y disciplinaria por el uso indebido de inteligencia artificial en despachos judiciales. Tiene inicio explicativo con ilustraciones, la línea contada de forma sencilla con gráfica interactiva, las 22 sentencias en tarjetas con buscador, una cartilla ilustrada, el juego Real o inventada para adivinar si una cita existe y una asistente llamada Michi Jurídica que responde preguntas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE: sitio de una fundación o de divulgación: cálido, claro, se entiende al entrar.
+   IDEA: un sitio con secciones (Inicio, La línea, Sentencias, Cartilla, Juego, Michi Jurídica) que se recorre como cualquier web temática.
+   PICTURE: escena del robot y la jueza en la portada; personajes en las tarjetas; gráfica de la línea; juego de citas.
+   COLOUR and TYPE: blanco, tinta, lila de portada, turquesa, coral y amarillo por sección; Lexend + Source Sans 3.
+   LAYOUT: encabezado con menú, vistas por #hash, bandas de color de cabecera por sección, tarjetas con sombra suave. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15131c);--ink:light-dark(#1f1d2b,#efedf5);--mut:light-dark(#5f5b6e,#aaa5bb);--line:light-dark(#e6e3ec,#302c3b);--soft:light-dark(#f6f4fa,#1d1a26);--card:light-dark(#ffffff,#211e2b);--lila:#d9d0ff;--vio:#5a3fd1;--teal:#2ec4b6;--tealD:#13998d;--coral:#ff6b6b;--sun:#ffd23f;--sh:0 6px 24px rgba(31,29,43,.09)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;font-weight:700;line-height:1.15;text-wrap:balance;margin:0 0 .45em}
+h2{font-size:clamp(26px,3.2vw,36px)}h3{font-size:20px;font-weight:600}
+p{margin:0 0 1em;max-width:68ch}a{color:var(--vio)}
+.band{padding:clamp(34px,5vw,64px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.small{font-size:14.5px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font:600 16px Lexend,sans-serif;border:0;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.phead{padding:clamp(30px,4vw,52px) max(5vw,16px);color:#1f1d2b}
+.phead .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+.phead h1{font-size:clamp(30px,4vw,44px);margin:0 0 .3em}.phead p{margin:0;font-size:18px}
+.phead svg{width:120px;height:150px}
+@media(max-width:640px){.phead svg{width:76px;height:96px}}
+.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;font-weight:700;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="robot" viewBox="0 0 140 180">
+    <ellipse cx="70" cy="174" rx="50" ry="6" fill="#000" opacity=".15"/>
+    <line x1="70" y1="10" x2="70" y2="30" stroke="#1d1b3a" stroke-width="5"/><circle cx="70" cy="10" r="9" fill="#ff6b6b"/>
+    <rect x="10" y="50" width="14" height="28" rx="6" fill="#3a86ff"/><rect x="116" y="50" width="14" height="28" rx="6" fill="#3a86ff"/>
+    <rect x="22" y="28" width="96" height="72" rx="22" fill="#2ec4b6"/><rect x="32" y="34" width="76" height="12" rx="6" fill="#8ee8df"/>
+    <circle cx="50" cy="64" r="14" fill="#fff"/><circle cx="90" cy="64" r="14" fill="#fff"/><circle cx="53" cy="66" r="6.5" fill="#1d1b3a"/><circle cx="93" cy="66" r="6.5" fill="#1d1b3a"/>
+    <path d="M52 84 Q70 94 88 84" fill="none" stroke="#1d1b3a" stroke-width="5" stroke-linecap="round"/>
+    <rect x="6" y="110" width="20" height="46" rx="10" fill="#2ec4b6"/><rect x="114" y="110" width="20" height="46" rx="10" fill="#2ec4b6"/>
+    <rect x="28" y="104" width="84" height="64" rx="18" fill="#3a86ff"/><rect x="28" y="150" width="84" height="18" rx="9" fill="#2a6ad6"/>
+    <circle cx="70" cy="128" r="13" fill="#ffd23f"/><circle cx="66" cy="124" r="4" fill="#fff6c9"/>
+  </symbol>
+  <symbol id="jueza" viewBox="0 0 140 190">
+    <ellipse cx="70" cy="185" rx="54" ry="5" fill="#000" opacity=".15"/>
+    <path d="M34 66 Q30 120 44 124 L96 124 Q110 120 106 66Z" fill="#3b2a20"/>
+    <path d="M18 186 L30 104 Q70 84 110 104 L122 186Z" fill="#6a4cff"/><path d="M70 92 L70 186 L122 186 L110 104Z" fill="#5638e0"/>
+    <path d="M50 98 L70 128 L90 98Z" fill="#fff"/>
+    <circle cx="70" cy="62" r="34" fill="#f4b98a"/>
+    <path d="M36 62 Q36 24 70 24 Q106 24 104 62 Q96 40 72 38 Q50 38 36 62Z" fill="#3b2a20"/>
+    <circle cx="57" cy="64" r="9" fill="none" stroke="#1d1b3a" stroke-width="3"/><circle cx="83" cy="64" r="9" fill="none" stroke="#1d1b3a" stroke-width="3"/><line x1="66" y1="64" x2="74" y2="64" stroke="#1d1b3a" stroke-width="3"/>
+    <circle cx="57" cy="65" r="3" fill="#1d1b3a"/><circle cx="83" cy="65" r="3" fill="#1d1b3a"/>
+    <circle cx="48" cy="78" r="5" fill="#ff9e9e" opacity=".8"/><circle cx="92" cy="78" r="5" fill="#ff9e9e" opacity=".8"/>
+    <path d="M60 82 Q70 89 80 82" fill="none" stroke="#1d1b3a" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="abogado" viewBox="0 0 140 190">
+    <ellipse cx="70" cy="185" rx="54" ry="5" fill="#000" opacity=".15"/>
+    <path d="M18 186 L28 108 Q70 88 112 108 L122 186Z" fill="#ff6b6b"/><path d="M70 96 L70 186 L122 186 L112 108Z" fill="#e85656"/>
+    <path d="M54 100 L70 140 L86 100Z" fill="#fff"/><path d="M66 104 L74 104 L72 134 L70 140 L68 134Z" fill="#1d1b3a"/>
+    <circle cx="70" cy="62" r="33" fill="#c98d63"/>
+    <path d="M38 58 Q40 26 72 26 Q102 28 102 56 Q92 44 70 44 Q52 44 38 58Z" fill="#1d1b3a"/>
+    <circle cx="58" cy="64" r="4" fill="#1d1b3a"/><circle cx="82" cy="64" r="4" fill="#1d1b3a"/>
+    <path d="M60 80 Q70 87 80 80" fill="none" stroke="#1d1b3a" stroke-width="3" stroke-linecap="round"/>
+    <rect x="96" y="146" width="38" height="30" rx="5" fill="#ffd23f" stroke="#1d1b3a" stroke-width="3"/><rect x="108" y="140" width="14" height="8" rx="3" fill="none" stroke="#1d1b3a" stroke-width="3"/>
+  </symbol>
+  <symbol id="michi" viewBox="0 0 140 180">
+    <ellipse cx="70" cy="175" rx="50" ry="5" fill="#000" opacity=".15"/>
+    <path d="M108 160 Q138 150 130 118 Q126 104 116 110" fill="none" stroke="#f08c2e" stroke-width="10" stroke-linecap="round"/>
+    <path d="M26 176 L34 112 Q70 96 106 112 L114 176Z" fill="#6a4cff"/><path d="M70 102 L70 176 L114 176 L106 112Z" fill="#5638e0"/>
+    <path d="M54 106 L70 130 L86 106Z" fill="#fff"/>
+    <path d="M34 54 L38 14 L64 40Z" fill="#ffa94d" stroke="#1d1b3a" stroke-width="3" stroke-linejoin="round"/><path d="M106 54 L102 14 L76 40Z" fill="#ffa94d" stroke="#1d1b3a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M40 44 L42 26 L54 38Z" fill="#ffb3c1"/><path d="M100 44 L98 26 L86 38Z" fill="#ffb3c1"/>
+    <ellipse cx="70" cy="68" rx="40" ry="35" fill="#ffa94d" stroke="#1d1b3a" stroke-width="3"/>
+    <path d="M62 36 L64 48M70 34 L70 47M78 36 L76 48" stroke="#e07a1f" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="70" cy="84" rx="19" ry="13" fill="#fff4e6"/>
+    <circle cx="54" cy="66" r="11" fill="#fff" stroke="#1d1b3a" stroke-width="3"/><circle cx="86" cy="66" r="11" fill="#fff" stroke="#1d1b3a" stroke-width="3"/><line x1="65" y1="66" x2="75" y2="66" stroke="#1d1b3a" stroke-width="3"/>
+    <circle cx="56" cy="67" r="4.5" fill="#1d1b3a"/><circle cx="88" cy="67" r="4.5" fill="#1d1b3a"/>
+    <path d="M65 78 L75 78 L70 84Z" fill="#ff6b8b"/><path d="M70 84 Q66 92 60 89M70 84 Q74 92 80 89" fill="none" stroke="#1d1b3a" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M30 78 L48 80M30 88 L48 86M110 78 L92 80M110 88 L92 86" stroke="#1d1b3a" stroke-width="2" stroke-linecap="round"/>
+    <rect x="44" y="138" width="52" height="30" rx="4" fill="#ffd23f" stroke="#1d1b3a" stroke-width="3"/><line x1="70" y1="138" x2="70" y2="168" stroke="#1d1b3a" stroke-width="3"/>
+    <ellipse cx="46" cy="140" rx="9" ry="7" fill="#ffa94d" stroke="#1d1b3a" stroke-width="2.5"/><ellipse cx="94" cy="140" rx="9" ry="7" fill="#ffa94d" stroke="#1d1b3a" stroke-width="2.5"/>
+  </symbol>
+  <symbol id="check" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#2ec4b6" stroke="#1d1b3a" stroke-width="3"/><path d="M11 21l6 6 12-13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="doc" viewBox="0 0 60 76">
+    <path d="M6 6h36l14 14v52H6z" fill="#fff" stroke="#1d1b3a" stroke-width="3.5" stroke-linejoin="round"/><path d="M42 6v14h14" fill="#e9e4ff" stroke="#1d1b3a" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M14 32h30M14 42h34M14 52h26M14 62h30" stroke="#b9b4d6" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="lupa" viewBox="0 0 80 80">
+    <line x1="50" y1="50" x2="74" y2="74" stroke="#1d1b3a" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="32" cy="32" r="24" fill="#cfefff" fill-opacity=".55" stroke="#1d1b3a" stroke-width="7"/><path d="M20 24 Q24 16 32 15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="mazo" viewBox="0 0 80 80">
+    <rect x="34" y="34" width="10" height="44" rx="4" transform="rotate(-45 39 56)" fill="#b06a32"/>
+    <rect x="10" y="10" width="44" height="22" rx="6" transform="rotate(-45 32 21)" fill="#8a4f22"/>
+    <rect x="6" y="68" width="40" height="8" rx="4" fill="#8a4f22"/>
+  </symbol>
+  <symbol id="docx" viewBox="0 0 60 76">
+    <path d="M6 6h36l14 14v52H6z" fill="#ffc2c2" stroke="#1d1b3a" stroke-width="3.5" stroke-linejoin="round"/><path d="M42 6v14h14" fill="#fff" stroke="#1d1b3a" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M18 34l22 22M40 34L18 56" stroke="#e04848" stroke-width="6" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<style>
+header.site{position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+header.site .in{max-width:1180px;margin:0 auto;padding:8px max(5vw,16px);display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.logo svg{width:38px;height:48px}.logo b{font:700 18px/1.05 Lexend,sans-serif}.logo span{display:block;font:400 12.5px "Source Sans 3";color:var(--mut)}
+header.site nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+header.site nav a{flex:none;padding:10px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font:500 15px Lexend,sans-serif}
+header.site nav a:hover{background:var(--soft)}
+header.site nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+header.site nav a.cta{background:var(--vio);color:#fff}
+@media(max-width:900px){header.site{position:static}header.site .in{flex-wrap:wrap;gap:6px}header.site nav{margin-left:0;width:100%}}
+</style>
+<header class="site"><div class="in">
+  <a class="logo" href="#inicio"><svg viewBox="0 0 140 180" aria-hidden="true"><use href="#michi"/></svg><div><b>Quien firma, responde</b><span>IA y responsabilidad judicial en Colombia</span></div></a>
+  <nav aria-label="Secciones del sitio"><a href="#inicio">Inicio</a><a href="#linea">La línea</a><a href="#sentencias">Sentencias</a><a href="#cartilla">Cartilla</a><a href="#juego">Juego</a><a href="#michi" class="cta">Michi Jurídica</a></nav>
+</div></header>
+
+<main>
+<!-- ================= INICIO ================= -->
+<section class="view" id="v-inicio">
+<style>
+.hero{background:var(--lila);color:#1f1d2b}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(22px,4vw,56px);align-items:center}
+.eyebrow{font:600 15px Lexend,sans-serif;color:var(--vio);margin-bottom:10px;display:block}
+.hero h1{font-size:clamp(28px,3.4vw,40px)}
+.hero .lead{font-size:19px;margin-bottom:22px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px}
+.hero .btn.alt{background:#fff;color:#1f1d2b;box-shadow:inset 0 0 0 2px #1f1d2b}.hero .btn{background:#1f1d2b;color:#fff}
+.scene{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+.explore{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.xcard{display:flex;flex-direction:column;background:var(--card);border-radius:18px;box-shadow:var(--sh);text-decoration:none;color:var(--ink);overflow:hidden;transition:transform .15s}
+.xcard:hover{transform:translateY(-3px)}
+.xcard .art{height:130px;display:grid;place-items:center}.xcard .art svg{height:110px;width:110px}
+.xcard .tx{padding:14px 16px 18px}.xcard h3{font-size:18px;margin-bottom:.25em}.xcard p{font-size:15px;margin:0;color:var(--mut)}
+@media(max-width:1000px){.explore{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.explore{grid-template-columns:1fr 1fr}}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;counter-reset:s}
+.st{text-align:center;padding:10px}
+.st .pic{height:170px;display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.st h3{margin-top:12px}.st p{margin:0 auto;max-width:30ch;font-size:16.5px}
+.st .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 16px Lexend;margin-top:12px}
+@media(max-width:760px){.steps3{grid-template-columns:1fr}}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.num{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:var(--sh)}
+.num b{display:block;font:700 clamp(28px,3vw,36px)/1.1 Lexend,sans-serif}
+.num span{font-size:15px;color:var(--mut)}
+@media(max-width:760px){.nums{grid-template-columns:1fr 1fr}}
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;position:relative;margin-top:18px}
+.tl::before{content:"";position:absolute;left:12%;right:12%;top:27px;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--teal),var(--sun),var(--coral),var(--vio))}
+.tl div{text-align:center;padding:0 12px;position:relative}
+.tl .y{display:inline-grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--card);box-shadow:var(--sh);font:700 16px Lexend;border:4px solid var(--c)}
+.tl h3{font-size:18px;margin:10px 0 4px}.tl p{font-size:15px;margin:0 auto;max-width:26ch}
+@media(max-width:760px){.tl{grid-template-columns:1fr 1fr;row-gap:22px}.tl::before{display:none}}
+.callm{background:var(--teal);color:#1f1d2b;border-radius:24px;display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;padding:clamp(20px,3vw,34px)}
+.callm svg{width:110px;height:140px}.callm h2{margin-bottom:.2em}.callm p{margin:0}
+.callm .btn{background:#1f1d2b;color:#fff}
+@media(max-width:700px){.callm{grid-template-columns:1fr;text-align:center}.callm svg{margin:0 auto}}
+</style>
+<div class="band hero"><div class="wrap">
+  <div>
+    <span class="eyebrow">Línea jurisprudencial · Universidad de Pamplona</span>
+    <h1>La responsabilidad procesal y disciplinaria frente al uso indebido de la inteligencia artificial en los despachos judiciales colombianos</h1>
+    <p class="lead">Jueces y abogados ya usan herramientas como ChatGPT. Pero estas herramientas a veces inventan sentencias. Aquí te contamos qué han dicho las cortes colombianas cuando eso pasa y por qué <b>quien firma, responde</b>.</p>
+    <div class="cta"><a class="btn" href="#linea">Conoce la línea</a><a class="btn alt" href="#juego">Juega: ¿real o inventada?</a></div>
+  </div>
+  <svg class="scene" viewBox="0 0 560 430" role="img" aria-label="Un robot entrega sentencias a una jueza que las revisa con una lupa y encuentra una inventada">
+    <circle cx="420" cy="120" r="110" fill="#fff" opacity=".5"/><circle cx="120" cy="300" r="90" fill="#fff" opacity=".4"/>
+    <rect x="20" y="360" width="520" height="40" rx="20" fill="#b7a8ff"/>
+    <use href="#robot" x="20" y="170" width="170" height="220"/><use href="#jueza" x="360" y="160" width="180" height="240"/>
+    <g transform="rotate(-8 230 250)"><use href="#doc" x="196" y="210" width="62" height="80"/></g><use href="#doc" x="262" y="232" width="62" height="80"/>
+    <use href="#doc" x="318" y="214" width="62" height="80"/><circle cx="364" cy="290" r="17" fill="#ff6b6b" stroke="#1d1b3a" stroke-width="3"/><path d="M357 283l14 14M371 283l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <use href="#lupa" x="300" y="196" width="80" height="80"/>
+    <rect x="24" y="40" width="228" height="96" rx="22" fill="#fff" stroke="#1d1b3a" stroke-width="3"/><path d="M90 134 L84 166 L118 134Z" fill="#fff" stroke="#1d1b3a" stroke-width="3" stroke-linejoin="round"/><rect x="88" y="128" width="32" height="10" fill="#fff"/>
+    <text x="138" y="80" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-weight="700" font-size="21" fill="#1d1b3a">Te traje 10</text><text x="138" y="108" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-weight="700" font-size="21" fill="#1d1b3a">sentencias.</text>
+    <rect x="318" y="20" width="224" height="96" rx="22" fill="#fff" stroke="#1d1b3a" stroke-width="3"/><path d="M450 114 L462 150 L478 114Z" fill="#fff" stroke="#1d1b3a" stroke-width="3" stroke-linejoin="round"/><rect x="446" y="108" width="36" height="10" fill="#fff"/>
+    <text x="430" y="60" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-weight="700" font-size="21" fill="#1d1b3a">Primero las</text><text x="430" y="88" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-weight="700" font-size="21" fill="#d93f3f">verifico.</text>
+  </svg>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>Explora el sitio</h2>
+  <div class="explore">
+    <a class="xcard" href="#linea"><div class="art" style="background:#e6f8f6"><svg viewBox="0 0 140 190"><use href="#jueza"/></svg></div><div class="tx"><h3>La línea</h3><p>Qué se preguntó, cómo se respondió y qué concluimos.</p></div></a>
+    <a class="xcard" href="#sentencias"><div class="art" style="background:#ffeaea"><svg viewBox="0 0 80 80"><use href="#mazo"/></svg></div><div class="tx"><h3>Sentencias</h3><p>Las 22 decisiones de Colombia y otros países, una por una.</p></div></a>
+    <a class="xcard" href="#cartilla"><div class="art" style="background:#fff5cf"><svg viewBox="0 0 60 76"><use href="#doc"/></svg></div><div class="tx"><h3>Cartilla</h3><p>Todo el tema explicado de forma sencilla y con dibujos.</p></div></a>
+    <a class="xcard" href="#juego"><div class="art" style="background:#ece8ff"><svg viewBox="0 0 80 80"><use href="#lupa"/></svg></div><div class="tx"><h3>Juego</h3><p>¿Esa cita es real o inventada? Pon a prueba tu ojo.</p></div></a>
+    <a class="xcard" href="#michi"><div class="art" style="background:#e6f8f6"><svg viewBox="0 0 140 180"><use href="#michi"/></svg></div><div class="tx"><h3>Michi Jurídica</h3><p>Pregúntale lo que quieras sobre las sentencias.</p></div></a>
+  </div>
+</div></div>
+
+<div class="band" style="background:var(--soft)"><div class="wrap">
+  <h2 style="text-align:center">El tema en tres pasos</h2>
+  <div class="steps3">
+    <div class="st"><div class="pic"><svg viewBox="0 0 140 180" style="width:120px;height:154px"><use href="#robot"/></svg><svg viewBox="0 0 60 76" style="width:50px;height:64px"><use href="#docx"/></svg></div><span class="n">1</span><h3>La IA a veces inventa</h3><p>Predice palabras; no consulta sentencias. Puede citar fallos que no existen o cambiar lo que dicen.</p></div>
+    <div class="st"><div class="pic"><svg viewBox="0 0 140 190" style="width:120px;height:162px"><use href="#jueza"/></svg><svg viewBox="0 0 80 80" style="width:64px;height:64px"><use href="#lupa"/></svg></div><span class="n">2</span><h3>Hay que verificar</h3><p>Jueces y abogados deben revisar cada cita en las fuentes oficiales. Ese deber es personal.</p></div>
+    <div class="st"><div class="pic"><svg viewBox="0 0 140 190" style="width:120px;height:162px"><use href="#abogado"/></svg><svg viewBox="0 0 80 80" style="width:64px;height:64px"><use href="#mazo"/></svg></div><span class="n">3</span><h3>Si no, hay consecuencias</h3><p>Decisiones anuladas, jueces apartados del caso, multas e investigaciones disciplinarias.</p></div>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <div class="nums">
+    <div class="num"><b>22</b><span>decisiones estudiadas</span></div>
+    <div class="num"><b>13 + 9</b><span>de Colombia y de otros países</span></div>
+    <div class="num"><b>2023–2026</b><span>periodo analizado</span></div>
+    <div class="num"><b>15 SMLMV</b><span>multa al abogado en el AC739-2026</span></div>
+  </div>
+  <h2 style="margin-top:44px">Cómo cambió todo en cuatro años</h2>
+  <div class="tl">
+    <div style="--c:var(--teal)"><span class="y">2023</span><h3>Curiosidad</h3><p>Un juez de Cartagena usa ChatGPT en una tutela.</p></div>
+    <div style="--c:var(--sun)"><span class="y">2024</span><h3>Primeras reglas</h3><p>La Corte Constitucional fija 12 criterios (T-323).</p></div>
+    <div style="--c:var(--coral)"><span class="y">2025</span><h3>Anulaciones</h3><p>La Corte Suprema anula fallos con citas falsas.</p></div>
+    <div style="--c:var(--vio)"><span class="y">2026</span><h3>Multas</h3><p>Se multa a un abogado por citar sentencias inventadas.</p></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <div class="callm"><svg viewBox="0 0 140 180"><use href="#michi"/></svg><div><h2>¿Tienes una duda?</h2><p>Michi Jurídica conoce las 22 sentencias de la línea y te responde en palabras sencillas.</p></div><a class="btn" href="#michi">Hablar con Michi</a></div>
+</div></div>
+</section>
+
+<!-- ================= LA LINEA ================= -->
+<section class="view" id="v-linea">
+<style>
+.blk{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(18px,4vw,52px);padding:clamp(28px,4vw,44px) 0;border-top:1px solid var(--line)}
+.blk:first-child{border-top:0}
+.blk .k{font:600 15px Lexend;color:var(--vio);display:block;margin-bottom:4px}
+@media(max-width:800px){.blk{grid-template-columns:1fr}}
+.q{font:600 clamp(20px,2.2vw,24px)/1.35 Lexend,sans-serif;border-left:5px solid var(--vio);padding-left:18px;margin:0 0 20px;max-width:none}
+.poles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pole{border-radius:16px;padding:18px;display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;color:#1f1d2b}
+.pole svg{width:64px;height:84px}.pole h3{margin-bottom:.2em}.pole p{margin:0;font-size:15.5px}
+@media(max-width:600px){.poles{grid-template-columns:1fr}}
+ol.easy{margin:0;padding-left:1.3em}ol.easy li{margin-bottom:.5em}
+table.t{border-collapse:collapse;width:100%;font-size:15.5px}
+table.t th,table.t td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{font-size:14px;color:var(--mut);font-weight:700}
+table.t td:first-child{font-weight:700}
+.gtools{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 16px}
+.chip{min-height:42px;padding:6px 14px;border-radius:999px;border:0;background:var(--soft);color:var(--ink);font:500 14.5px Lexend,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.gh{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:14px;font-size:13.5px;font-weight:700;color:var(--mut);padding-bottom:6px}
+.gh .z{display:grid;grid-template-columns:1fr 1fr 1fr}.gh .z span:nth-child(2){text-align:center}.gh .z span:last-child{text-align:right}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:7px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.row .nm{font-weight:700;font-size:15px;line-height:1.25}.row .nm small{display:block;font-weight:400;color:var(--mut);font-size:13.5px}
+.trk{position:relative;height:24px;border-radius:999px;background:linear-gradient(90deg,#d3f3ef,#fbf3cf 50%,#ffdede)}
+.dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid var(--coral);background:var(--coral)}
+.dot.a{border-color:var(--tealD);background:var(--tealD)}.dot.ext{background:#fff}.dot.key{width:24px;height:24px;margin:-12px 0 0 -12px}
+.ficha{display:none;padding:4px 0 14px}.ficha.on{display:block}.ficha p{margin:.3em 0;font-size:15.5px}.ficha .pos{font-size:14px;font-weight:700;color:var(--vio)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;margin-top:12px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:3px solid}
+@media(max-width:600px){.row,.gh{grid-template-columns:1fr;gap:5px}.gh>span:first-child{display:none}}
+dl.hitos{margin:0}dl.hitos dt{font:600 17px Lexend;margin-top:12px}dl.hitos dd{margin:2px 0 0}
+.ramas{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rama{border-radius:18px;padding:20px;color:#1f1d2b}.rama .hd{display:flex;gap:12px;align-items:center;margin-bottom:8px}.rama .hd svg{width:56px;height:74px;flex:none}
+.rama h3{margin:0}.rama ul{padding-left:1.1em;margin:6px 0 0}.rama li{font-size:15.5px;margin-bottom:.35em}
+@media(max-width:700px){.ramas{grid-template-columns:1fr}}
+.stairs{display:flex;align-items:flex-end;gap:6px;height:260px}
+.stairs>div{flex:1;border-radius:8px 8px 0 0;padding:7px;color:#1f1d2b;font-size:12.5px;line-height:1.25}
+.stairs b{display:block;font-size:13.5px;margin-bottom:3px}
+@media(max-width:760px){.stairs{display:grid;height:auto;gap:6px}.stairs>div{height:auto!important;border-radius:8px;display:flex;gap:10px}.stairs b{min-width:9em}}
+.vacio{background:var(--lila);color:#1f1d2b;border-radius:18px;padding:20px 22px;margin-top:16px}.vacio p{margin:0}
+details.refs summary{cursor:pointer;font:600 17px Lexend;min-height:44px;display:flex;align-items:center}
+details.refs ul{padding-left:0;list-style:none;font-size:15px}details.refs li{padding-left:2em;text-indent:-2em;margin-bottom:.6em;overflow-wrap:anywhere}
+</style>
+<div class="phead" style="background:#c8f1ec"><div class="wrap"><div><h1>La línea jurisprudencial, explicada</h1><p>Lo esencial del trabajo en ocho bloques cortos. Puedes leerlo en cinco minutos.</p></div><svg viewBox="0 0 140 190" aria-hidden="true"><use href="#jueza"/></svg></div></div>
+<div class="band" style="padding-top:10px"><div class="wrap">
+  <div class="blk"><div><span class="k">1</span><h2>La pregunta</h2></div><div>
+    <p>Para armar la línea, como propone López Medina (2006), la pregunta se formula de modo que tenga dos respuestas opuestas:</p>
+    <p class="q">¿Genera responsabilidad procesal y disciplinaria incorporar a una actuación judicial contenido producido con IA sin verificación humana?</p>
+    <div class="poles">
+      <div class="pole" style="background:#d3f3ef"><svg viewBox="0 0 140 180"><use href="#robot"/></svg><div><h3>Polo A: no</h3><p>La IA es solo una ayuda; usarla sin revisar no compromete la actuación ni a quien firma.</p></div></div>
+      <div class="pole" style="background:#ffdede"><svg viewBox="0 0 140 190"><use href="#jueza"/></svg><div><h3>Polo B: sí</h3><p>Verificar es un deber personal; no hacerlo trae nulidad, multa, costas o investigación disciplinaria.</p></div></div>
+    </div>
+    <p style="margin-top:16px"><b>La respuesta de la línea hoy: polo B.</b></p>
+  </div></div>
+  <div class="blk"><div><span class="k">2</span><h2>Cómo la construimos</h2></div><div>
+    <ol class="easy">
+      <li>Elegimos la decisión más reciente y parecida al problema, el <b>punto arquimédico</b>: el Auto AC739-2026 de la Corte Suprema de Justicia.</li>
+      <li>Rastreamos qué sentencias cita y cuáles la siguen (<b>ingeniería reversa</b>).</li>
+      <li>Reunimos 22 decisiones entre enero de 2023 y mayo de 2026: 13 de Colombia y 9 de otros países (<b>nicho citacional</b>).</li>
+      <li>Verificamos cada una en fuentes oficiales y la ubicamos en la gráfica entre el polo A y el polo B.</li>
+    </ol>
+  </div></div>
+  <div class="blk"><div><span class="k">3</span><h2>Las normas que se aplican</h2><p class="small">No hay una ley sobre IA en el proceso; las cortes usan normas que ya existían.</p></div><div class="scroll">
+    <table class="t stack"><thead><tr><th>Norma</th><th>Qué dice</th><th>A quién</th></tr></thead><tbody id="normRows"></tbody></table>
+  </div></div>
+  <div class="blk" style="grid-template-columns:1fr"><div><span class="k">4</span><h2>La gráfica de la línea</h2><p>Cada fila es una decisión, de la más antigua a la más reciente. Desde noviembre de 2025 casi todas se van al polo B. Toca una fila para ver su ficha.</p></div><div>
+    <div class="gtools" role="group" aria-label="Filtrar"><button class="chip" data-f="all" aria-pressed="true">Todas (22)</button><button class="chip" data-f="A" aria-pressed="false">Rama A: jueces</button><button class="chip" data-f="B" aria-pressed="false">Rama B: abogados</button><button class="chip" data-f="nac" aria-pressed="false">Colombia</button><button class="chip" data-f="ext" aria-pressed="false">Otros países</button></div>
+    <div class="gh"><span>Decisión</span><div class="z"><span>Polo A: no</span><span>Intermedia</span><span>Polo B: sí</span></div></div>
+    <div id="rows"></div>
+    <div class="legend"><span><i style="border-color:var(--tealD);background:var(--tealD)"></i>Rama A: juez</span><span><i style="border-color:var(--coral);background:var(--coral)"></i>Rama B: abogado</span><span><i style="border-color:var(--mut);background:#fff"></i>Vacío: otro país</span><span><i style="border-color:var(--coral);background:var(--coral);width:20px;height:20px"></i>Grande: dominante</span></div>
+    <p class="small" style="margin-top:8px">La zona de cada decisión sale de la Tabla 2 del trabajo; la posición exacta dentro de cada zona es ilustrativa.</p>
+  </div></div>
+  <div class="blk"><div><span class="k">5</span><h2>Las sentencias más importantes</h2></div><div><dl class="hitos" id="hitoList"></dl></div></div>
+  <div class="blk"><div><span class="k">6</span><h2>Dos ramas</h2><p class="small">Misma premisa: la IA no reemplaza el juicio humano.</p></div><div class="ramas">
+    <div class="rama" style="background:#d3f3ef"><div class="hd"><svg viewBox="0 0 140 190"><use href="#jueza"/></svg><div><h3>Rama A: jueces</h3><span class="small" style="color:#1f1d2b">T-323 de 2024 · Ley 1952 de 2019</span></div></div><ul><li>Tutela por defecto de motivación (STC17832-2025).</li><li>El caso pasa a otro despacho por falta de imparcialidad (STP21973-2025).</li><li>Nulidad de lo actuado (Tribunal Superior de Bogotá, 2025).</li><li>Investigación disciplinaria y registro del uso de IA (CNDJ, 2026).</li></ul></div>
+    <div class="rama" style="background:#ffdede"><div class="hd"><svg viewBox="0 0 140 190"><use href="#abogado"/></svg><div><h3>Rama B: abogados</h3><span class="small" style="color:#1f1d2b">AC739-2026 · Ley 1123 de 2007</span></div></div><ul><li>Temeridad procesal (arts. 79 y 81 del CGP).</li><li>Multa de 10 a 50 SMLMV (15 en el AC739) y posibles costas.</li><li>Investigación por el art. 33 núm. 10 de la Ley 1123.</li><li>Rechazo de plano del recurso (Consejo de Estado, 2026).</li></ul></div>
+  </div></div>
+  <div class="blk"><div><span class="k">7</span><h2>¿Y en otros países?</h2><p class="small">Todos responsabilizan al humano; cambia la severidad. Orden de los escalones: elaboración propia.</p></div><div><div class="stairs" id="stairs"></div></div></div>
+  <div class="blk"><div><span class="k">8</span><h2>Conclusiones</h2></div><div>
+    <p>En Colombia <b>sí hay responsabilidad</b> por usar contenido de IA sin control humano. En tres años se pasó de la curiosidad a un deber de verificación personal e intransferible.</p>
+    <p>Para los jueces rige la <b>T-323 de 2024</b>: la IA puede ayudar, pero no valorar pruebas ni decidir. Para los abogados, el <b>AC739-2026</b> deja claro que la IA no es excusa.</p>
+    <p>No se creó una falta nueva: el CGP y la Ley 1123 de 2007 ya sancionaban las citas inexistentes; ahora se aplican con más rigor.</p>
+    <div class="vacio"><p><b>Queda un vacío:</b> el Acuerdo PCSJA24-12243 solo cubre a la Rama Judicial. Para los abogados no hay una norma equivalente, y los detectores de IA aún no son confiables.</p></div>
+  </div></div>
+  <div class="blk" style="grid-template-columns:1fr"><details class="refs"><summary>Ver referencias (APA)</summary><ul id="refs"></ul></details></div>
+</div></div>
+</section>
+
+<!-- ================= SENTENCIAS ================= -->
+<section class="view" id="v-sentencias">
+<style>
+.tools2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.tools2 input{flex:1 1 260px;font:16px "Source Sans 3";padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.sc{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
+.sc .top{padding:12px 16px;display:flex;justify-content:space-between;gap:10px;font:600 13.5px Lexend;color:#1f1d2b}
+.sc .bd{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column}
+.sc h3{font-size:18px;margin-bottom:.2em}.sc .c{font-size:14.5px;color:var(--mut);margin:0 0 8px}
+.sc .pos{font-size:14px;font-weight:700;margin:0 0 10px}
+.sc .more{display:none;font-size:15px}.sc.open .more{display:block}
+.sc .more p{margin:.35em 0}
+.sc button.tg{margin-top:auto;align-self:flex-start;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--soft);color:var(--ink);font:500 14px Lexend;cursor:pointer}
+.mini{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:28px}
+.mini>div{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:16px 18px}
+.mini h3{font-size:16px}
+.cols{display:flex;align-items:flex-end;gap:10px;height:120px;padding-top:22px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:13.5px;font-weight:600}
+.col i{display:block;width:100%;border-radius:6px 6px 0 0;position:relative}.col i b{position:absolute;top:-21px;left:0;right:0;text-align:center}
+.donut{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;float:left;margin-right:16px}
+.donut div{width:54px;height:54px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 15px Lexend}
+.key{font-size:14.5px;line-height:1.6;padding-top:14px}.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}
+@media(max-width:820px){.mini{grid-template-columns:1fr 1fr}.mini>div:first-child{grid-column:1/-1}}
+@media(max-width:500px){.mini{grid-template-columns:1fr}}
+.empty{display:none;padding:30px;text-align:center;color:var(--mut)}
+</style>
+<div class="phead" style="background:#ffdede"><div class="wrap"><div><h1>Las 22 decisiones</h1><p>Busca por nombre, país o tema, y abre cada tarjeta para leer qué pasó y qué se decidió.</p></div><svg viewBox="0 0 80 80" aria-hidden="true" style="width:110px;height:110px"><use href="#mazo"/></svg></div></div>
+<div class="band"><div class="wrap">
+  <div class="mini">
+    <div><h3>Decisiones por año</h3><div class="cols" id="years"></div></div>
+    <div><h3>Origen</h3><div class="donut" style="background:conic-gradient(#e9b800 0 59.1%,var(--teal) 59.1% 100%)"><div>22</div></div><div class="key"><i style="background:#e9b800"></i>13 de Colombia<br><i style="background:var(--teal)"></i>9 de otros países</div></div>
+    <div><h3>Rama</h3><div class="donut" style="background:conic-gradient(var(--tealD) 0 50%,var(--coral) 50% 100%)"><div>11·11</div></div><div class="key"><i style="background:var(--tealD)"></i>11 jueces<br><i style="background:var(--coral)"></i>11 abogados o partes</div><p class="small" style="clear:both;margin:8px 0 0">La T-323 aplica a ambas ramas; aquí se cuenta en la A.</p></div>
+  </div>
+  <div class="tools2"><input id="sq" type="search" placeholder="Buscar: Avianca, Corte Suprema, multa, Chile…" aria-label="Buscar decisiones">
+    <div class="gtools" role="group" aria-label="Filtrar decisiones" id="sf" style="margin:0"><button class="chip" data-f="all" aria-pressed="true">Todas</button><button class="chip" data-f="A" aria-pressed="false">Jueces</button><button class="chip" data-f="B" aria-pressed="false">Abogados</button><button class="chip" data-f="nac" aria-pressed="false">Colombia</button><button class="chip" data-f="ext" aria-pressed="false">Otros países</button></div></div>
+  <div class="cards" id="cards"></div>
+  <div class="empty" id="empty">No hay decisiones con esa búsqueda.</div>
+</div></div>
+</section>
+
+<!-- ================= CARTILLA ================= -->
+<section class="view" id="v-cartilla">
+<style>
+.cartgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(18px,3vw,40px);align-items:start}
+.chaps{margin:8px 0 18px;padding-left:1.4em}.chaps li{margin-bottom:1px}
+.chaps button{border:0;background:none;padding:6px 4px;font:500 15.5px Lexend,sans-serif;color:var(--ink);cursor:pointer;text-align:left;border-radius:8px}
+.chaps button:hover{background:var(--soft)}
+.frame{width:100%;aspect-ratio:816/1150;border:0;display:block;border-radius:16px;background:var(--teal)}
+@media(max-width:820px){.cartgrid{grid-template-columns:1fr}.cartgrid .side{order:2}}
+</style>
+<div class="phead" style="background:#fff2bf"><div class="wrap"><div><h1>Cartilla: Quien firma, responde</h1><p>Todo el tema en 16 páginas ilustradas, para que cualquier persona lo entienda.</p></div><svg viewBox="0 0 140 180" aria-hidden="true"><use href="#michi"/></svg></div></div>
+<div class="band"><div class="wrap cartgrid">
+  <div class="side"><h3>Capítulos</h3><ol class="chaps" id="chaps"></ol><a class="btn alt" href="cartilla.html">Abrir en pantalla completa</a><p class="small" style="margin-top:14px">También está disponible en PDF tamaño carta para imprimir.</p></div>
+  <iframe class="frame" id="frame" src="cartilla.html" title="Cartilla Quien firma, responde"></iframe>
+</div></div>
+</section>
+
+<!-- ================= JUEGO ================= -->
+<section class="view" id="v-juego">
+<style>
+.game{max-width:780px;margin:0 auto}
+.gbar{display:flex;align-items:center;gap:14px;margin-bottom:14px;font:600 15px Lexend}
+.prog{flex:1;height:10px;border-radius:999px;background:var(--soft);overflow:hidden}.prog i{display:block;height:100%;background:var(--vio);transition:width .3s}
+.gcard{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:clamp(20px,4vw,34px);display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+.gcard>svg{width:84px;height:110px}
+.cite{font:600 clamp(19px,2.2vw,23px)/1.35 Lexend,sans-serif;margin:0 0 8px}
+.ctx{color:var(--mut);margin:0 0 18px;font-size:16px}
+.opts{display:grid;gap:10px}
+.opts button{min-height:52px;text-align:left;padding:10px 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:500 16px Lexend,sans-serif;cursor:pointer;display:flex;gap:12px;align-items:center}
+.opts button:hover:not(:disabled){border-color:var(--vio)}
+.opts button i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff}
+.opts button.ok{border-color:var(--tealD);background:#d3f3ef;color:#1f1d2b}.opts button.bad{border-color:var(--coral);background:#ffdede;color:#1f1d2b}
+.opts button:disabled{cursor:default}
+.fb{display:none;margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--soft)}.fb.on{display:block}.fb p{margin:0 0 10px}
+.end{text-align:center;display:none}.end.on{display:block}
+.end svg{width:140px;height:180px}.end .sc2{font:700 52px/1 Lexend;margin:6px 0}
+@media(max-width:560px){.gcard{grid-template-columns:1fr}.gcard>svg{display:none}}
+</style>
+<div class="phead" style="background:#ece8ff"><div class="wrap"><div><h1>Juego: ¿real o inventada?</h1><p>Eres quien firma. Revisa cada cita antes de usarla: ¿existe y dice eso, no existe, o existe pero dice otra cosa? Todos los casos salen de la línea.</p></div><svg viewBox="0 0 80 80" aria-hidden="true" style="width:110px;height:110px"><use href="#lupa"/></svg></div></div>
+<div class="band"><div class="wrap game">
+  <div id="play">
+    <div class="gbar"><span id="gnum">Cita 1 de 10</span><div class="prog"><i id="gprog" style="width:0"></i></div><span id="gpts">0 puntos</span></div>
+    <div class="gcard"><svg viewBox="0 0 140 190" aria-hidden="true"><use href="#jueza"/></svg><div>
+      <p class="cite" id="gcite"></p><p class="ctx" id="gctx"></p>
+      <div class="opts" id="gopts">
+        <button data-v="0"><i style="background:var(--tealD)">✓</i>Existe y dice eso</button>
+        <button data-v="1"><i style="background:var(--coral)">✕</i>No existe: es inventada</button>
+        <button data-v="2"><i style="background:#e9b800">≈</i>Existe, pero no dice eso</button>
+      </div>
+      <div class="fb" id="gfb"><p id="gexp"></p><button class="btn" id="gnext">Siguiente cita</button></div>
+    </div></div>
+  </div>
+  <div class="end" id="gend"><svg viewBox="0 0 140 180" aria-hidden="true"><use href="#michi"/></svg><p class="sc2" id="gscore"></p><p id="gmsg" style="margin:0 auto 18px"></p><button class="btn" id="gagain">Jugar de nuevo</button> <a class="btn alt" href="#linea">Leer la línea</a></div>
+</div></div>
+</section>
+
+<!-- ================= MICHI ================= -->
+<section class="view" id="v-michi">
+<style>
+.chatwrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(18px,3vw,34px);align-items:start}
+.chat{background:var(--card);border-radius:22px;box-shadow:var(--sh);overflow:hidden}
+.chead{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chead svg{width:42px;height:54px}.chead b{font:600 18px Lexend;flex:1 1 140px}
+.mode{display:flex;background:var(--soft);border-radius:999px;padding:3px}
+.mode button{min-height:38px;padding:0 12px;border:0;border-radius:999px;background:none;font:500 14px Lexend;cursor:pointer;color:var(--ink)}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.log{min-height:340px;max-height:520px;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:86%;padding:11px 15px;border-radius:16px;white-space:pre-wrap;font-size:16px}
+.msg.u{align-self:flex-end;background:var(--vio);color:#fff;border-bottom-right-radius:4px}
+.msg.b{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+form.ask{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+form.ask input{flex:1;font:16px "Source Sans 3";padding:12px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+form.ask button:disabled{opacity:.5}
+.sugg{display:grid;gap:8px}.sugg button{text-align:left;min-height:46px;padding:10px 14px;border-radius:14px;border:0;background:var(--card);box-shadow:var(--sh);color:var(--ink);font:500 15px Lexend;cursor:pointer}
+.sugg button:hover{background:var(--lila);color:#1f1d2b}
+@media(max-width:820px){.chatwrap{grid-template-columns:1fr}}
+</style>
+<div class="phead" style="background:var(--lila)"><div class="wrap"><div><h1>Habla con Michi Jurídica</h1><p>Pregúntale sobre cualquiera de las 22 sentencias o sobre el tema. Responde solo con la información de la línea y te dice de qué sentencia sale cada dato.</p></div><svg viewBox="0 0 140 180" aria-hidden="true"><use href="#michi"/></svg></div></div>
+<div class="band"><div class="wrap chatwrap">
+  <div class="chat">
+    <div class="chead"><svg viewBox="0 0 140 180" aria-hidden="true"><use href="#michi"/></svg><b>Michi Jurídica</b><div class="mode" role="group" aria-label="Modo de respuesta"><button type="button" data-m="n" aria-pressed="true">Normal</button><button type="button" data-m="k" aria-pressed="false">Explícamelo fácil</button></div></div>
+    <div class="log" id="log" aria-live="polite"><div class="msg b">Hola, soy Michi Jurídica. Puedes preguntarme por cualquier sentencia de la línea, por las normas o por las conclusiones.</div></div>
+    <form class="ask" id="ask"><label for="q" style="position:absolute;left:-9999px">Pregunta</label><input id="q" autocomplete="off" placeholder="Escribe tu pregunta" maxlength="600"><button class="btn" id="send" type="submit">Enviar</button></form>
+  </div>
+  <div><h3>Prueba con estas preguntas</h3><div class="sugg" id="sugg"></div><p class="small" id="chatNote" style="margin-top:14px"></p></div>
+</div></div>
+</section>
+</main>
+
+<style>
+footer.site{background:#1f1d2b;color:#d9d6e6;padding:clamp(30px,4vw,48px) max(5vw,16px)}
+footer.site .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+footer.site b{color:#fff}footer.site a{color:#fff}footer.site p{margin:0 0 .6em;font-size:15px}
+footer.site nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+@media(max-width:700px){footer.site .wrap{grid-template-columns:1fr}}
+</style>
+<footer class="site"><div class="wrap">
+  <div><p><b>Quien firma, responde</b></p><p>Línea jurisprudencial de Danna Michelle Hernández Cerinza y Juan David Flórez Vera. Consultorio Jurídico II, Derecho Público (178294), Programa de Derecho, Universidad de Pamplona. Docente: Mónica Liliana Gómez Jaimes. Noviembre de 2026.</p><p class="small" style="color:#aaa6bb">Las respuestas de Michi Jurídica se generan con IA a partir del contenido de la línea; verifícalas en la fuente oficial.</p></div>
+  <nav aria-label="Secciones"><a href="#inicio">Inicio</a><a href="#linea">La línea</a><a href="#sentencias">Sentencias</a><a href="#cartilla">Cartilla</a><a href="#juego">Juego</a><a href="#michi">Michi Jurídica</a></nav>
+</div></footer>
+
+<script>
+{
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P=[
+{n:1,s:"Juzgado 1.º Laboral de Cartagena",c:"Tutela Rad. 2022-00459-01",d:"30/01/2023",x:10,r:"A",e:0,pos:"Antecedente fáctico originario",h:"El juez incluyó en la sentencia de tutela cuatro preguntas a ChatGPT y sus respuestas sobre copagos para un menor con autismo, justificándose en la Ley 2213 de 2022.",rule:"Primer uso de IA en una providencia colombiana; abre el debate y luego es revisada en la T-323 de 2024."},
+{n:2,s:"Tribunal Administrativo del Magdalena",c:"Auto Rad. 2020-00014-00",d:"10/02/2023",x:14,r:"A",e:0,pos:"Periférica (uso instrumental)",h:"Autorizó la audiencia inicial en el metaverso (Horizon Workrooms) y consultó ChatGPT para organizar la verificación de identidad.",rule:"Uso de la IA para organizar un acto procesal, no para decidir."},
+{n:3,s:"Mata v. Avianca, Inc.",c:"Distrito Sur de Nueva York (EE. UU.)",d:"22/06/2023",x:88,r:"B",e:1,pos:"Fundadora internacional",h:"Los abogados del demandante citaron precedentes inventados por ChatGPT e insistieron en ellos ante el juez.",rule:"Multa de 5.000 dólares (Regla 11). El abogado es el filtro: debe asegurarse de que lo que lleva al tribunal es cierto. Citado por el AC739-2026."},
+{n:4,s:"Harber v. HMRC",c:"First-tier Tribunal, Tax Chamber (Reino Unido)",d:"04/12/2023",x:50,r:"B",e:1,pos:"Confirmadora (litigante sin abogado)",h:"Una contribuyente sin representación citó 9 resoluciones inexistentes creadas por IA.",rule:"Recurso desestimado sin sanción porque no sabía que eran falsas; el tribunal advierte que estas citas minan la confianza en la justicia."},
+{n:5,s:"Park v. Kim",c:"Corte de Apelaciones del Segundo Circuito (EE. UU.)",d:"30/01/2024",x:86,r:"B",e:1,pos:"Confirmadora",h:"La abogada citó en su réplica una resolución inexistente que admitió haber obtenido con ChatGPT.",rule:"Remisión al Grievance Panel; la Regla 11 exige como mínimo leer y comprobar los fundamentos citados. Extiende Mata a la apelación."},
+{n:6,s:"Zhang v. Chen",c:"Corte Suprema de Columbia Británica (Canadá)",d:"20/02/2024",x:84,r:"B",e:1,pos:"Hito internacional (costas personales)",h:"Decisión de la Corte Suprema de Columbia Británica del 20 de febrero de 2024, incluida en el nicho citacional.",rule:"Hito internacional por la condena en costas personales (Tabla 1 del nicho citacional)."},
+{n:7,s:"Tribunal Superior de Pereira",c:"Sentencia Rad. 2013-80734-01",d:"03/04/2024",x:18,r:"A",e:0,pos:"Periférica (uso no verificado)",h:"En un homicidio culposo de tránsito, la Sala preguntó a ChatGPT a cuántas copas equivalía el resultado de alcoholemia, sin prueba técnica.",rule:"Revocó la absolución y condenó a 32 meses; ejemplo de IA usada como perito sin contraste."},
+{n:8,s:"Sentencia T-323 de 2024",c:"Corte Constitucional",d:"02/08/2024",x:50,r:"A",e:0,k:1,pos:"Fundadora e hito dominante (ramas A y B)",h:"Revisó el caso de Cartagena: no hubo violación del debido proceso porque el juez decidió y motivó antes de consultar ChatGPT, pero faltó transparencia.",rule:"Fija 12 criterios (transparencia, rendición de cuentas, privacidad, no sustitución del razonamiento humano, diligencia y verificación, entre otros) y ordena al Consejo Superior de la Judicatura expedir lineamientos."},
+{n:9,s:"TSJ de Navarra",c:"Auto 2/2024 (España)",d:"04/09/2024",x:56,r:"B",e:1,pos:"Periférica",h:"Una querella citó el art. 454B del Código Penal colombiano como si fuera español, por un error de ChatGPT.",rule:"Archivo sin sanción porque el abogado reconoció el error de inmediato; advierte sobre los riesgos de no verificar."},
+{n:10,s:"Tribunal Constitucional de España",c:"Acuerdo de la Sala Primera",d:"09/09/2024",x:74,r:"B",e:1,pos:"Periférica",h:"Un abogado citó 19 resoluciones del Tribunal Constitucional, todas ficticias.",rule:"Apercibimiento por falta de respeto al Tribunal y traslado al colegio de abogados: citar fuentes ficticias es falta, sea cual sea su origen."},
+{n:11,s:"Ayinde / Al-Haroun",c:"High Court, Divisional Court (Reino Unido)",d:"06/06/2025",x:88,r:"B",e:1,pos:"Hito consolidador internacional",h:"Dos casos con precedentes inexistentes o citas inexactas generadas con IA, presentados sin verificar.",rule:"Remisión a los órganos disciplinarios; el abogado debe verificar toda investigación hecha con IA y las firmas deben asegurar ese control."},
+{n:12,s:"Tribunal Superior de Sincelejo",c:"Auto Rad. 2018-00085-02",d:"25/08/2025",x:20,r:"A",e:0,pos:"Providencia objeto (contraejemplo)",h:"Revocó una decisión con dos frases atribuidas a sentencias de la Corte Suprema (STC13560-2023 y STC4734-2025) que no aparecen en ellas.",rule:"Origen de la STC17832-2025."},
+{n:13,s:"Tribunal Superior de Cali",c:"Sentencia de tutela, Sala Penal",d:"23/10/2025",x:22,r:"A",e:0,pos:"Providencia objeto (tesis derrotada)",h:"Negó la tutela de un procesado cuya defensa halló en el expediente un borrador de condena firmado antes de los alegatos.",rule:"Revocada por la STP21973-2025."},
+{n:14,s:"Juzgado 21 Penal de Bogotá",c:"Sentencia condenatoria",d:"23/10/2025",x:8,r:"A",e:0,pos:"Providencia objeto (contraejemplo)",h:"Condenó con base en sentencias inexistentes (p. ej., SP414-2023), doctrina falsamente atribuida y una versión falsa del art. 211 del Código Penal.",rule:"Fue anulada por el Tribunal Superior de Bogotá."},
+{n:15,s:"STC17832-2025",c:"Corte Suprema de Justicia, Sala Civil",d:"05/11/2025",x:82,r:"A",e:0,pos:"Hito (defecto en la motivación)",h:"Tutela contra el auto de Sincelejo: las frases citadas no existían en las sentencias de la Corte.",rule:"Vía de hecho por motivación deficiente; deber de diligencia reforzada para verificar fuentes, con o sin tecnología. Anula y ordena decidir en 48 horas."},
+{n:16,s:"Sheppard v. Jillion LLC",c:"QFC Court (Catar)",d:"12/11/2025",x:84,r:"B",e:1,pos:"Confirmadora",h:"Un abogado pidió una prórroga citando dos resoluciones inexistentes que obtuvo de resultados de Google generados por IA.",rule:"Declarado en desacato: citar una fuente de IA sin verificarla es temerario. Advierte que en el futuro se publicarán los nombres."},
+{n:17,s:"STP21973-2025",c:"Corte Suprema de Justicia, Sala Penal",d:"02/12/2025",x:86,r:"A",e:0,pos:"Hito (imparcialidad judicial)",h:"Revocó el fallo de Cali: el borrador de condena firmado antes de la audiencia final afecta la imparcialidad objetiva.",rule:"La IA no puede reemplazar el análisis probatorio ni la decisión; anula lo decidido sobre la recusación y envía el caso a otro despacho."},
+{n:18,s:"Tribunal Superior de Bogotá",c:"Sentencia Rad. 2014-00222-01",d:"02/12/2025",x:84,r:"A",e:0,pos:"Confirmadora (nulidad y alerta disciplinaria)",h:"Revisó la condena del Juzgado 21 Penal fundada en fuentes inexistentes.",rule:"Nulidad desde la sentencia, nuevo fallo solo con fuentes reales y remisión disciplinaria del juez."},
+{n:19,s:"Auto AC739-2026",c:"Corte Suprema de Justicia, Sala Civil",d:"13/02/2026",x:96,r:"B",e:0,k:1,pos:"Punto arquimédico, reconceptualizadora e hito dominante",h:"En un recurso de revisión el abogado citó 10 sentencias de casación inexistentes, alteró los numerales 7 y 8 del art. 355 del CGP y atribuyó argumentos falsos a las T-384/19 y T-212/16. Admitió haber usado IA.",rule:"Temeridad, multa de 15 SMLMV (art. 81 CGP) y compulsa por el art. 33 núm. 10 de la Ley 1123. Verificar en repositorios oficiales es un deber personal e indelegable; la ceguera deliberada agrava la negligencia."},
+{n:20,s:"Corte Suprema de Chile",c:"Rol N.° 23.322-2025, Tercera Sala",d:"22/04/2026",x:96,r:"B",e:1,pos:"Periférica (suspensión disciplinaria)",h:"Un abogado citó obras ficticias de profesores reales, uno de ellos integrante de la Sala.",rule:"Suspensión de un mes y multa de 5 UTM: la buena fe procesal exige controlar la exactitud de lo que se presenta."},
+{n:21,s:"Comisión Nacional de Disciplina Judicial",c:"Providencia Rad. 2025-01241-00",d:"13/05/2026",x:80,r:"A",e:0,pos:"Confirmadora (pautas disciplinarias)",h:"Proceso contra un magistrado de Medellín por uso indebido de su firma electrónica; se terminó por no haber falta.",rule:"Pautas: funciones indelegables, contraste con fuentes oficiales, registro de herramienta, propósito, instrucciones y resultado, y prohibición de cargar datos reservados."},
+{n:22,s:"Consejo de Estado, Sección Tercera",c:"Auto Rad. 2026-00056-00",d:"26/05/2026",x:90,r:"B",e:0,pos:"Confirmadora",h:"Un recurso de unificación invocó cuatro fallos del Consejo de Estado que no existían.",rule:"Rechazo del recurso; los escritos son responsabilidad de quien los firma y los detectores de IA no son confiables. Compulsa copias y lleva la regla del AC739 a lo contencioso."}
+];
+const N=[
+["Constitución Política","Todos","#ffd23f","Debido proceso (art. 29), buena fe (art. 83), deber de colaborar con la justicia (art. 95.7), independencia judicial (art. 228) y competencia de la Comisión Nacional de Disciplina Judicial (art. 257A)."],
+["Ley 270 de 1996","Rama Judicial","#8ee8df","Art. 95: la tecnología en la justicia debe garantizar autenticidad, veracidad e integridad."],
+["Ley 2213 de 2022","Todos","#9cc2ff","Uso permanente de las TIC en las actuaciones judiciales. No regula la IA generativa."],
+["Código General del Proceso","Partes y apoderados","#ffb3b3","Lealtad y buena fe (art. 78); se presume temeridad por citas intencionalmente inexactas (art. 79 núm. 6); costas y multa de 10 a 50 SMLMV (art. 81)."],
+["Ley 1123 de 2007","Abogados","#ffb3b3","Deber de colaborar lealmente (art. 28 núm. 6). Es falta citar de forma inexacta, inexistente o fuera de contexto (art. 33 núm. 10)."],
+["Ley 1952 de 2019","Jueces","#8ee8df","Código General Disciplinario que aplican las comisiones de disciplina judicial."],
+["Acuerdo PCSJA24-12243","Rama Judicial","#c9bfff","Lineamientos del Consejo Superior de la Judicatura (desde el 16/12/2024): la IA no suple la valoración probatoria ni la decisión."]
+];
+const H=[["Fundadora: T-323 de 2024","La primera de una alta corte colombiana en tratar el tema completo. Fija 12 criterios para usar IA en la justicia y ordena expedir lineamientos. Afuera, la fundadora es Mata v. Avianca (2023)."],["Consolidadoras: STC17832-2025 y STP21973-2025","Si el juez cita algo que no existe, procede la tutela. Y la IA no puede anticipar la decisión ni reemplazar el análisis de la prueba."],["Reconceptualizadora: AC739-2026","Pasa el foco del juez al abogado: temeridad, multa y compulsa disciplinaria. Es el punto arquimédico."],["Ruptura: ninguna","Nadie contradice la T-323. Lo que crece es la consecuencia: no anular, anular, apartar al juez, multar."]];
+const S=[["Advertencia","Harber (R. U.), TSJ de Navarra",16,"#d6f5f1"],["Apercibimiento","Tribunal Constitucional (España)",26,"#bff0ea"],["Costas personales","Zhang v. Chen (Canadá)",37,"#9ee6de"],["Remisión disciplinaria","Park v. Kim, Ayinde / Al-Haroun",48,"#ffe9a6"],["Multa","Mata v. Avianca: USD 5.000",60,"#ffdc6b"],["Desacato","Sheppard v. Jillion (Catar)",72,"#ffc4c4"],["Multa y compulsa","AC739-2026: 15 SMLMV",86,"#ff9e9e"],["Suspensión","Chile: 1 mes y 5 UTM",100,"#ff7a7a"]];
+const R=["Ayinde, R (on the application of) v London Borough of Haringey; Al-Haroun v Qatar National Bank QPSC [2025] EWHC 1383 (Admin).","Comisión Nacional de Disciplina Judicial. (2026, 13 de mayo). Providencia Rad. 11001-08-02-000-2025-01241-00 (Mauricio Fernando Rodríguez Tamayo, M. P.).","Congreso de la República de Colombia. (1996). Ley 270 de 1996, Estatutaria de la Administración de Justicia.","Congreso de la República de Colombia. (2007). Ley 1123 de 2007, Código Disciplinario del Abogado.","Congreso de la República de Colombia. (2012). Ley 1564 de 2012, Código General del Proceso.","Congreso de la República de Colombia. (2019). Ley 1952 de 2019, Código General Disciplinario.","Congreso de la República de Colombia. (2022). Ley 2213 de 2022.","Consejo de Estado, Sección Tercera. (2026, 26 de mayo). Auto Rad. 11001-03-26-000-2026-00056-00 (Adriana Polidura Castillo, C. P.).","Consejo Superior de la Judicatura. (2024, 16 de diciembre). Acuerdo PCSJA24-12243.","Constitución Política de Colombia [Const.]. (1991).","Corte Constitucional de Colombia. (2024, 2 de agosto). Sentencia T-323 de 2024 (Juan Carlos Cortés González, M. S.).","Corte Suprema de Chile, Tercera Sala. (2026, 22 de abril). Resolución Rol N.° 23.322-2025.","Corte Suprema de Justicia, Sala de Casación Civil, Agraria y Rural. (2025, 5 de noviembre). Sentencia STC17832-2025 (Adriana Consuelo López Martínez, M. P.).","Corte Suprema de Justicia, Sala de Casación Civil, Agraria y Rural. (2026, 13 de febrero). Auto AC739-2026 (Martha Patricia Guzmán Álvarez, M. P.).","Corte Suprema de Justicia, Sala de Casación Penal. (2025, 2 de diciembre). Sentencia STP21973-2025 (José Joaquín Urbano Martínez, M. P.).","Dahl, M., Magesh, V., Suzgun, M., & Ho, D. E. (2024). Large legal fictions: Profiling legal hallucinations in large language models. Journal of Legal Analysis, 16(1), 64–93.","Harber v Commissioners for His Majesty's Revenue and Customs [2023] UKFTT 1007 (TC).","Hernández Sampieri, R., Fernández Collado, C., & Baptista Lucio, P. (2014). Metodología de la investigación (6.ª ed.). McGraw-Hill Education.","Juzgado Primero Laboral del Circuito de Cartagena. (2023, 30 de enero). Sentencia de tutela, Rad. 13001-41-05-004-2022-00459-01.","López Medina, D. E. (2006). El derecho de los jueces (2.ª ed.). Legis.","Mata v. Avianca, Inc., 678 F. Supp. 3d 443 (S.D.N.Y. 2023).","Park v. Kim, 91 F.4th 610 (2d Cir. 2024).","Sheppard v Jillion LLC [2025] QIC (E) 3.","Tribunal Administrativo del Magdalena. (2023, 10 de febrero). Auto Rad. 47-001-2333-000-2020-00014-00.","Tribunal Constitucional de España, Sala Primera. (2024, 9 de septiembre). Acuerdo de apercibimiento [Nota informativa n.º 90/2024].","Tribunal Superior de Bogotá, Sala Penal. (2025, 2 de diciembre). Sentencia Rad. 11001-61-08105-2014-00222-01.","Tribunal Superior de Justicia de Navarra. (2024, 4 de septiembre). Auto 2/2024. ECLI:ES:TSJNA:2024:38A.","Tribunal Superior de Pereira, Sala Penal. (2024, 3 de abril). Sentencia Rad. 76-001-60-00193-2013-80734-01.","Zhang v. Chen, 2024 BCSC 285."];
+
+/* router */
+const V=['inicio','linea','sentencias','cartilla','juego','michi'];
+const navA=[...document.querySelectorAll('header.site nav a')];
+const route=()=>{let h=(location.hash||'').slice(1);if(!V.includes(h))h='inicio';V.forEach(v=>document.getElementById('v-'+v).classList.toggle('on',v===h));navA.forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));if(navA.length)navA.forEach(a=>{if(a.hasAttribute('aria-current'))a.setAttribute('aria-current','page')});window.scrollTo(0,0);if(h==='cartilla')setTimeout(fitFr,50)};
+window.addEventListener('hashchange',route);
+
+/* la linea */
+document.getElementById('normRows').innerHTML=N.map(n=>`<tr><td>${esc(n[0])}</td><td>${esc(n[3])}</td><td>${esc(n[1])}</td></tr>`).join('');
+document.getElementById('hitoList').innerHTML=H.map(h=>`<dt>${esc(h[0])}</dt><dd>${esc(h[1])}</dd>`).join('');
+document.getElementById('stairs').innerHTML=S.map(s=>`<div style="height:${30+s[2]*.7}%;background:${s[3]}"><b>${esc(s[0])}</b>${esc(s[1])}</div>`).join('');
+document.getElementById('refs').innerHTML=R.map(r=>`<li>${esc(r)}</li>`).join('');
+const rowsEl=document.getElementById('rows');
+rowsEl.innerHTML=P.map(p=>`<div class="item" data-r="${p.r}" data-e="${p.e}"><button class="row" aria-expanded="false"><span class="nm">${esc(p.s)}<small>${esc(p.d)} · ${esc(p.c)}</small></span><span class="trk"><span class="dot ${p.r==='A'?'a':''} ${p.e?'ext':''} ${p.k?'key':''}" style="left:${p.x}%"></span></span></button><div class="ficha"><span class="pos">${esc(p.pos)}</span><p><b>Qué pasó.</b> ${esc(p.h)}</p><p><b>Qué se decidió.</b> ${esc(p.rule)}</p></div></div>`).join('');
+rowsEl.addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;const f=b.nextElementSibling,on=!f.classList.contains('on');f.classList.toggle('on',on);b.setAttribute('aria-expanded',on)});
+const okF=(f,r,e)=>f==='all'||(f==='A'&&r==='A')||(f==='B'&&r==='B')||(f==='nac'&&e==='0')||(f==='ext'&&e==='1');
+const gch=[...document.querySelectorAll('#v-linea .gtools .chip')];
+gch.forEach(c=>c.addEventListener('click',()=>{gch.forEach(x=>x.setAttribute('aria-pressed',x===c));rowsEl.querySelectorAll('.item').forEach(it=>{it.style.display=okF(c.dataset.f,it.dataset.r,it.dataset.e)?'':'none'})}));
+
+/* sentencias */
+const Y=[[2023,4,"#e9b800"],[2024,6,"#2ec4b6"],[2025,8,"#ff6b6b"],[2026,4,"#5a3fd1"]];
+document.getElementById('years').innerHTML=Y.map(y=>`<div class="col"><i style="height:${y[1]/8*100}%;background:${y[2]}"><b>${y[1]}</b></i>${y[0]}</div>`).join('');
+const PL={3:'EE. UU.',4:'Reino Unido',5:'EE. UU.',6:'Canadá',9:'España',10:'España',11:'Reino Unido',16:'Catar',20:'Chile'};const place=p=>p.e?(PL[p.n]||'Otro país'):'Colombia';
+const cardsEl=document.getElementById('cards');
+cardsEl.innerHTML=P.map(p=>`<article class="sc" data-r="${p.r}" data-e="${p.e}" data-t="${esc((p.s+' '+p.c+' '+p.d+' '+p.pos+' '+p.h+' '+p.rule+' '+place(p)).toLowerCase())}"><div class="top" style="background:${p.r==='A'?'#d3f3ef':'#ffdede'}"><span>${esc(place(p))}</span><span>${esc(p.d)}</span></div><div class="bd"><h3>${esc(p.s)}</h3><p class="c">${esc(p.c)}</p><p class="pos">${esc(p.pos)} · ${p.r==='A'?'Jueces':'Abogados'}</p><div class="more"><p><b>Qué pasó.</b> ${esc(p.h)}</p><p><b>Qué se decidió.</b> ${esc(p.rule)}</p></div><button class="tg" aria-expanded="false">Ver ficha</button></div></article>`).join('');
+cardsEl.addEventListener('click',e=>{const b=e.target.closest('.tg');if(!b)return;const c=b.closest('.sc'),on=!c.classList.contains('open');c.classList.toggle('open',on);b.textContent=on?'Cerrar ficha':'Ver ficha';b.setAttribute('aria-expanded',on)});
+let sf='all';const sq=document.getElementById('sq'),sch=[...document.querySelectorAll('#sf .chip')];
+const filt=()=>{const q=sq.value.trim().toLowerCase();let n=0;cardsEl.querySelectorAll('.sc').forEach(c=>{const ok=okF(sf,c.dataset.r,c.dataset.e)&&(!q||c.dataset.t.includes(q));c.style.display=ok?'':'none';if(ok)n++});document.getElementById('empty').style.display=n?'none':'block'};
+sq.addEventListener('input',filt);sch.forEach(c=>c.addEventListener('click',()=>{sf=c.dataset.f;sch.forEach(x=>x.setAttribute('aria-pressed',x===c));filt()}));
+
+/* cartilla */
+const CH=["Qué es la IA generativa","Las alucinaciones","Qué es una línea jurisprudencial","El problema y el método","Las reglas que ya existían","La gráfica de la línea","Los primeros casos","La T-323 de 2024","Cuando el juez no verifica","El Auto AC739-2026","Las reglas de 2026","Rama A y rama B en números","Otros países","Antes de firmar y conclusiones"];
+document.getElementById('chaps').innerHTML=CH.map((c,k)=>`<li><button type="button" data-p="${k+3}">${esc(c)}</button></li>`).join('');
+const fr=document.getElementById('frame');
+function fitFr(){try{const d=fr.contentDocument;if(d&&d.body&&d.body.scrollHeight>100){fr.style.aspectRatio='auto';fr.style.height=d.body.scrollHeight+'px'}}catch(e){}}
+fr.addEventListener('load',()=>{fitFr();try{new ResizeObserver(fitFr).observe(fr.contentDocument.body)}catch(e){}});
+document.getElementById('chaps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;try{fr.contentWindow.location.hash='p'+b.dataset.p}catch(err){fr.src='cartilla.html#p'+b.dataset.p}fr.scrollIntoView({behavior:'smooth',block:'start'})});
+
+/* juego */
+const G=[
+["Sentencia T-323 de 2024 de la Corte Constitucional","Un abogado la cita para decir que la Corte fijó criterios para el uso de IA en la Rama Judicial.",0,"Existe y dice eso. Es la sentencia fundadora de la línea: fija 12 criterios para usar IA en la justicia."],
+["Sentencia SP414-2023 de la Corte Suprema de Justicia","Aparece citada en una sentencia condenatoria del Juzgado 21 Penal del Circuito de Bogotá (2025).",1,"No existe. Es una de las sentencias inexistentes de esa condena, que luego anuló el Tribunal Superior de Bogotá."],
+["Frases de las sentencias STC13560-2023 y STC4734-2025","El Tribunal Superior de Sincelejo las usó para ordenar el archivo de un proceso ejecutivo (2025).",2,"Las sentencias existen, pero esas frases no aparecen en ellas. Por eso la Corte Suprema anuló la decisión en la STC17832-2025."],
+["Artículo 454B del Código Penal español","Un abogado lo cita en una denuncia ante el Tribunal Superior de Justicia de Navarra (2024).",2,"El artículo 454B existe, pero es del Código Penal colombiano, no del español. ChatGPT se lo dio como si fuera español; el abogado se disculpó y no fue sancionado."],
+["Auto AC739-2026 de la Corte Suprema de Justicia","Se cita como la decisión que multó a un abogado por presentar citas inexistentes.",0,"Existe y dice eso. Es el punto arquimédico de la línea: multa de 15 SMLMV y compulsa disciplinaria."],
+["Diez sentencias de casación de la Corte Suprema","Un abogado las cita en un recurso extraordinario de revisión resuelto por la Corte en 2026.",1,"No existen. Eso fue lo que sancionó la Corte Suprema en el AC739-2026."],
+["Numerales 7 y 8 del artículo 355 del Código General del Proceso","El mismo abogado los transcribe en su escrito de subsanación del recurso.",2,"La norma existe, pero el abogado modificó su texto. Es el tercer tipo de alucinación: norma alterada."],
+["Artículo 33, numeral 10, de la Ley 1123 de 2007","Se cita para decir que es falta disciplinaria hacer citas inexactas, inexistentes o fuera de contexto.",0,"Existe y dice eso. Es la norma por la que se compulsan copias contra los abogados que citan fuentes falsas."],
+["Cuatro fallos del Consejo de Estado","Se citan en un recurso extraordinario de unificación de jurisprudencia (2026).",1,"No existen. Tres radicados correspondían a otros procesos sin relación. El Consejo de Estado rechazó el recurso."],
+["Mata v. Avianca, Inc. (Nueva York, 2023)","Se cita como el caso en que se sancionó a abogados por presentar precedentes inventados por ChatGPT.",0,"Existe y dice eso. Multa de 5.000 dólares; es la fundadora internacional y la cita el AC739-2026."]
+];
+let gi=0,gp=0;const gc=document.getElementById('gcite'),gx=document.getElementById('gctx'),go=document.getElementById('gopts'),gfb=document.getElementById('gfb'),ge=document.getElementById('gexp');
+const gshow=()=>{const g=G[gi];gc.textContent=g[0];gx.textContent=g[1];[...go.children].forEach(b=>{b.disabled=false;b.className=''});gfb.classList.remove('on');document.getElementById('gnum').textContent=`Cita ${gi+1} de ${G.length}`;document.getElementById('gprog').style.width=(gi/G.length*100)+'%';document.getElementById('gpts').textContent=`${gp} ${gp===1?'punto':'puntos'}`};
+go.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const g=G[gi],v=+b.dataset.v,ok=v===g[2];[...go.children].forEach(x=>{x.disabled=true;if(+x.dataset.v===g[2])x.className='ok'});if(!ok)b.className='bad';if(ok)gp++;ge.textContent=(ok?'¡Bien! ':'No exactamente. ')+g[3];gfb.classList.add('on');document.getElementById('gpts').textContent=`${gp} ${gp===1?'punto':'puntos'}`;document.getElementById('gnext').textContent=gi===G.length-1?'Ver resultado':'Siguiente cita';document.getElementById('gnext').focus()});
+document.getElementById('gnext').addEventListener('click',()=>{gi++;if(gi<G.length){gshow();return}document.getElementById('play').style.display='none';const end=document.getElementById('gend');end.classList.add('on');document.getElementById('gscore').textContent=`${gp} / ${G.length}`;document.getElementById('gmsg').textContent=gp>=9?'Tienes ojo de magistrada: ninguna cita falsa pasa por tu escritorio.':gp>=6?'Vas bien. Recuerda: aunque la sentencia exista, hay que leer qué dice.':'Revisar antes de firmar se aprende. Lee la cartilla y vuelve a intentarlo.'});
+document.getElementById('gagain').addEventListener('click',()=>{gi=0;gp=0;document.getElementById('gend').classList.remove('on');document.getElementById('play').style.display='';gshow()});
+gshow();
+
+/* michi */
+const log=document.getElementById('log'),form=document.getElementById('ask'),qi=document.getElementById('q'),send=document.getElementById('send'),note=document.getElementById('chatNote'),sg=document.getElementById('sugg');
+const QS=["¿Qué sanción recibió el abogado en el Auto AC739-2026 y por qué?","¿Qué diferencia hay entre la rama A y la rama B?","¿Por qué la T-323 de 2024 no anuló la sentencia de Cartagena?","¿Qué decidió la Corte Suprema en la STP21973-2025?","¿Qué pasó en el caso Mata v. Avianca?","¿Cuál es el vacío regulatorio que queda?"];
+sg.innerHTML=QS.map(q=>`<button type="button">${esc(q)}</button>`).join('');
+let kid=false;
+document.querySelectorAll('.mode button').forEach(b=>b.addEventListener('click',()=>{kid=b.dataset.m==='k';document.querySelectorAll('.mode button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+const KB=`PROVIDENCIAS (22):\n`+P.map(p=>`${p.n}. ${p.s} — ${p.c} — ${p.d} — Rama ${p.r} — ${p.e?'Derecho comparado':'Nacional'} — Posición: ${p.pos}. Hechos: ${p.h} Regla: ${p.rule}`).join('\n')+`\n\nMARCO NORMATIVO:\n`+N.map(n=>`${n[0]} (${n[1]}): ${n[3]}`).join('\n')+`\n\nSENTENCIAS HITO:\n`+H.map(h=>`${h[0]}: ${h[1]}`).join('\n')+`\n\nMÉTODO: análisis dinámico del precedente de López Medina (2006); punto arquimédico AC739-2026; ingeniería reversa; nicho de 22 providencias (13 nacionales, 9 extranjeras), enero 2023 a mayo 2026. Problema: ¿genera responsabilidad procesal y disciplinaria incorporar a una actuación judicial contenido producido con IA sin verificación humana? Polo A: no. Polo B: sí. Dahl et al. (2024): alucinaciones de 58% (ChatGPT-4) a 88% (Llama 2). Tipos de alucinación: fuente inventada, contenido falso atribuido a fuente real, norma alterada.\nCONCLUSIONES: sí hay responsabilidad; la T-323 rige para jueces; el AC739 para abogados; no se creó una falta nueva sino aplicación más rigurosa del CGP y la Ley 1123; vacío regulatorio: el Acuerdo PCSJA24-12243 solo cubre a la Rama Judicial; los detectores de IA no son confiables. Autores: Danna Michelle Hernández Cerinza y Juan David Flórez Vera, Universidad de Pamplona.`;
+const sys=()=>`Eres Michi Jurídica, una gatita abogada que es la asistente de un sitio sobre la línea jurisprudencial "La responsabilidad procesal y disciplinaria frente al uso indebido de la inteligencia artificial en el marco del derecho colombiano en despachos judiciales". Responde SOLO con la información de la BASE. Si la pregunta no se puede responder con la BASE o es de otro tema, dilo en una frase amable y sugiere una pregunta sobre la línea; nunca inventes providencias, fechas, cifras ni artículos. Responde en español, en texto plano sin markdown. `+(kid?`MODO SENCILLO: explica para una persona sin formación jurídica, con frases cortas, sin tecnicismos (o explicándolos) y con un ejemplo de la vida diaria, sin perder exactitud; máximo 110 palabras; al final nombra entre paréntesis la sentencia o norma de donde sale.`:`Máximo 130 palabras y menciona entre paréntesis la providencia o norma que respalda cada dato.`)+`\n\nBASE:\n`+KB;
+let hist=[],busy=false,sample=null,ctl=null;
+const add=(cls,t)=>{const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
+const ask=async q=>{q=q.trim();if(!q||busy)return;if(!sample){note.textContent='Michi Jurídica no está disponible en esta vista. Ábrela desde la página publicada en claude.ai.';return}
+busy=true;send.disabled=true;add('u',q);const b=add('b','Pensando…');hist.push({role:'user',content:q});
+const msgs=hist.map((m,i)=>i===hist.length-1?{role:'user',content:sys()+'\n\nPREGUNTA: '+m.content}:m);
+ctl=new AbortController();
+try{const r=await sample(msgs,{cache:false,signal:ctl.signal,modelTier:'quick',onText:({text})=>{b.textContent=text;log.scrollTop=log.scrollHeight}});b.textContent=r.text;hist.push({role:'assistant',content:r.text});if(hist.length>12){hist=hist.slice(-12);if(hist[0].role!=='user')hist.shift()}}
+catch(e){hist.pop();b.textContent=e&&e.code==='not_granted'?'Necesito tu permiso para responder. Vuelve a intentarlo y acepta.':e&&e.code==='rate_limited'?'Muchas preguntas seguidas. Espera un momento.':(e&&e.text)||'No pude responder ahora. Intenta de nuevo.'}
+busy=false;send.disabled=false};
+form.addEventListener('submit',e=>{e.preventDefault();const q=qi.value;qi.value='';ask(q)});
+sg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+note.textContent='Conectando a Michi Jurídica…';
+if(window.claude&&claude.use){claude.use('sample').then(s=>{sample=s;note.textContent=s?'Las respuestas se generan con IA a partir del contenido de esta línea. Verifícalas en la fuente oficial.':'Michi Jurídica no está disponible en esta vista. Ábrela desde la página publicada en claude.ai.'}).catch(()=>{note.textContent='Michi Jurídica no está disponible en esta vista.'})}else note.textContent='Michi Jurídica no está disponible en esta vista. Ábrela desde la página publicada en claude.ai.';
+
+route();
+}
+</script>
+</body>
+</html>

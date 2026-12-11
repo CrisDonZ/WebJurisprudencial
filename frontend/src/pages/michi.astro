@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import MichiChat from '../components/MichiChat.astro';
+import { getCorpus, resumen } from '../lib/corpus';
+
+const { sugeridas } = getCorpus();
+const { total } = resumen();
+---
+<Base titulo="Michi Jurídica" descripcion="Michi Jurídica responde preguntas sobre la línea jurisprudencial usando solo su contenido y dice de qué sentencia sale cada dato.">
+  <PageHead
+    titulo="Habla con Michi Jurídica"
+    texto={`Pregúntale sobre cualquiera de las ${total} sentencias o sobre el tema. Responde solo con la información de la línea y te dice de qué sentencia sale cada dato.`}
+    fondo="var(--lila)"
+    imagen="michi-gato"
+    posicion="35% 60%"
+  />
+  <div class="band">
+    <div class="wrap">
+      <MichiChat sugeridas={sugeridas} />
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,12 @@
+{
+  "json.schemas": [
+    { "fileMatch": ["corpus/linea.json"], "url": "./corpus/schemas/linea.schema.json" },
+    { "fileMatch": ["corpus/providencias.json"], "url": "./corpus/schemas/providencias.schema.json" },
+    { "fileMatch": ["corpus/normas.json"], "url": "./corpus/schemas/normas.schema.json" },
+    { "fileMatch": ["corpus/hitos.json"], "url": "./corpus/schemas/hitos.schema.json" },
+    { "fileMatch": ["corpus/escalones.json"], "url": "./corpus/schemas/escalones.schema.json" },
+    { "fileMatch": ["corpus/juego.json"], "url": "./corpus/schemas/juego.schema.json" },
+    { "fileMatch": ["corpus/referencias.json"], "url": "./corpus/schemas/referencias.schema.json" },
+    { "fileMatch": ["corpus/preguntas-sugeridas.json"], "url": "./corpus/schemas/preguntas-sugeridas.schema.json" }
+  ]
+}

@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import TarjetaSentencia from '../components/TarjetaSentencia.astro';
+import GraficasSentencias from '../components/GraficasSentencias.astro';
+import { getCorpus, resumen } from '../lib/corpus';
+import { FILTROS } from '../lib/filtros';
+
+const { providencias, linea } = getCorpus();
+const r = resumen();
+---
+<Base titulo="Sentencias" descripcion={`Las ${r.total} decisiones de la línea, de Colombia y de otros países, con buscador y filtros por rama y origen.`}>
+  <PageHead titulo={`Las ${r.total} decisiones`} texto="Busca por nombre, país o tema, y abre cada tarjeta para leer qué pasó y qué se decidió." imagen="sentencias-mazo" posicion="45% 50%" />
+
+  <div class="band">
+    <div class="wrap">
+      <h2 class="sr-only">Buscar decisiones</h2>
+      <div class="tools2" data-buscador data-revelar>
+        <label class="sr-only" for="sq">Buscar decisiones</label>
+        <input id="sq" type="search" placeholder="Buscar: Avianca, Corte Suprema, multa, Chile…" autocomplete="off" />
+        <div class="gtools" role="group" aria-label="Filtrar decisiones" style="margin:0">
+          {FILTROS.map(({ f, etiqueta }) => (
+            <button type="button" class="chip" data-f={f} aria-pressed={f === 'all' ? 'true' : 'false'}>{etiqueta}</button>
+          ))}
+        </div>
+      </div>
+
+      <p class="small" id="conteo" aria-live="polite" data-revelar>Mostrando {r.total} de {r.total} decisiones.</p>
+      <div class="cards">
+        {providencias.map((p) => <TarjetaSentencia p={p} rama={linea.ramas[p.rama].corto} />)}
+      </div>
+      <p class="empty" id="empty" hidden>No hay decisiones con esa búsqueda.</p>
+
+      <h2 class="estadisticas-t" data-revelar>Las decisiones en números</h2>
+      <div data-revelar><GraficasSentencias providencias={providencias} linea={linea} /></div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .tools2 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 20px; }
+  .tools2 input { flex: 1 1 260px; min-height: var(--tactil); font: 16px var(--font); padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  #conteo { margin: 0 0 14px; }
+  .estadisticas-t { margin: 48px 0 16px; font-size: clamp(22px, 2.4vw, 28px); }
+  /* Rejilla densa de carpetas (4 columnas en escritorio, 1 a 360 px).
+     align-items:start: al abrir una carpeta, las de su fila no se estiran. */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 14px 16px; align-items: start; }
+  .empty { padding: 30px; text-align: center; color: var(--mut); max-width: none; }
+</style>
+
+<script>
+  import { conectarChips, pasaFiltro } from '../lib/filtros';
+  import { normalizar } from '../lib/formato';
+  import { revelar } from '../lib/revelar';
+
+  const raiz = document.querySelector<HTMLElement>('[data-buscador]');
+  const entrada = document.querySelector<HTMLInputElement>('#sq');
+  const tarjetas = [...document.querySelectorAll<HTMLElement>('.cards .sc')];
+  const vacio = document.querySelector<HTMLElement>('#empty');
+  const conteo = document.querySelector<HTMLElement>('#conteo');
+  let filtro = 'all';
+
+  function aplicar() {
+    const q = normalizar(entrada?.value.trim() ?? '');
+    let visibles = 0;
+    for (const t of tarjetas) {
+      const ok = pasaFiltro(filtro, t.dataset.r ?? '', t.dataset.e ?? '') && (!q || (t.dataset.t ?? '').includes(q));
+      // Una tarjeta ya revelada repite la entrada al volver a mostrarse: sin espera.
+      if (ok && t.hidden) t.style.setProperty('--retraso', '0ms');
+      t.hidden = !ok;
+      if (ok) visibles++;
+    }
+    if (vacio) vacio.hidden = visibles > 0;
+    if (conteo) conteo.textContent = `Mostrando ${visibles} de ${tarjetas.length} decisiones.`;
+  }
+
+  function alternar(tarjeta: HTMLElement, abrir?: boolean) {
+    const boton = tarjeta.querySelector<HTMLButtonElement>('.tg');
+    const mas = tarjeta.querySelector<HTMLElement>('.more');
+    const texto = boton?.querySelector<HTMLElement>('.tg-txt');
+    if (!boton || !mas || !texto) return;
+    const abierta = abrir ?? !tarjeta.classList.contains('abierta');
+    // "abierta" dispara la apertura de la carpeta; "usada" permite animar el cierre
+    // sin que las carpetas cerradas se animen al cargar (ver TarjetaSentencia.astro).
+    tarjeta.classList.add('usada');
+    tarjeta.classList.toggle('abierta', abierta);
+    mas.inert = !abierta;
+    texto.textContent = abierta ? 'Cerrar ficha' : 'Ver ficha';
+    boton.setAttribute('aria-expanded', String(abierta));
+  }
+
+  entrada?.addEventListener('input', aplicar);
+  const chips = raiz?.querySelector('.gtools');
+  if (chips) conectarChips(chips, (f) => { filtro = f; aplicar(); });
+
+  // Revelado al hacer scroll: búsqueda, contador, tarjetas y estadísticas.
+  const revelarYa = revelar(document.querySelectorAll<HTMLElement>('[data-revelar]'));
+
+  document.querySelector('.cards')?.addEventListener('click', (e) => {
+    const boton = (e.target as Element).closest('.tg');
+    const tarjeta = boton?.closest<HTMLElement>('.sc');
+    if (tarjeta) alternar(tarjeta);
+  });
+
+  // /sentencias#prov-19 abre esa tarjeta (enlaces de la gráfica y, en la fase 4, fuentes del chat).
+  function abrirDesdeHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const tarjeta = id ? document.getElementById(id) : null;
+    if (tarjeta?.classList.contains('sc')) {
+      tarjeta.hidden = false;
+      revelarYa(tarjeta);
+      alternar(tarjeta, true);
+      tarjeta.scrollIntoView({ block: 'start' });
+    }
+  }
+  window.addEventListener('hashchange', abrirDesdeHash);
+  abrirDesdeHash();
+</script>

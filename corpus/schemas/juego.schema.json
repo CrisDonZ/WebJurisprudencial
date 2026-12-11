@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quien-firma-responde/schemas/juego.schema.json",
+  "title": "Citas del juego Real o inventada",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "cita", "contexto", "respuesta", "explicacion", "relacionados"],
+    "properties": {
+      "id": { "type": "string", "pattern": "^juego-[1-9][0-9]*$" },
+      "cita": { "$ref": "_comun.schema.json#/$defs/texto" },
+      "contexto": { "$ref": "_comun.schema.json#/$defs/texto" },
+      "respuesta": { "enum": ["existe", "inventada", "alterada"], "description": "existe = existe y dice eso; inventada = no existe; alterada = existe pero no dice eso." },
+      "explicacion": { "$ref": "_comun.schema.json#/$defs/texto" },
+      "relacionados": { "type": "array", "items": { "$ref": "_comun.schema.json#/$defs/idCorpus" }, "uniqueItems": true }
+    }
+  }
+}

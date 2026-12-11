@@ -1,0 +1,38 @@
+[
+  {
+    "id": "hito-fundadora",
+    "tipo": "fundadora",
+    "providencias": [
+      "prov-8",
+      "prov-3"
+    ],
+    "titulo": "Fundadora: T-323 de 2024",
+    "texto": "La primera de una alta corte colombiana en tratar el tema completo. Fija 12 criterios para usar IA en la justicia y ordena expedir lineamientos. Afuera, la fundadora es Mata v. Avianca (2023)."
+  },
+  {
+    "id": "hito-consolidadoras",
+    "tipo": "consolidadora",
+    "providencias": [
+      "prov-15",
+      "prov-17"
+    ],
+    "titulo": "Consolidadoras: STC17832-2025 y STP21973-2025",
+    "texto": "Si el juez cita algo que no existe, procede la tutela. Y la IA no puede anticipar la decisión ni reemplazar el análisis de la prueba."
+  },
+  {
+    "id": "hito-reconceptualizadora",
+    "tipo": "reconceptualizadora",
+    "providencias": [
+      "prov-19"
+    ],
+    "titulo": "Reconceptualizadora: AC739-2026",
+    "texto": "Pasa el foco del juez al abogado: temeridad, multa y compulsa disciplinaria. Es el punto arquimédico."
+  },
+  {
+    "id": "hito-ruptura",
+    "tipo": "ruptura",
+    "providencias": [],
+    "titulo": "Ruptura: ninguna",
+    "texto": "Nadie contradice la T-323. Lo que crece es la consecuencia: no anular, anular, apartar al juez, multar."
+  }
+]
