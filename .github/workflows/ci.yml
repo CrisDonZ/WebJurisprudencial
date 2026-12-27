@@ -1,0 +1,69 @@
+# Pruebas automáticas. No usa claves ni gasta cupo de Gemini: el banco de preguntas
+# (`pytest -m banco`) queda fuera y se corre a mano.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Si llega otro push a la misma rama, cancela la ejecución anterior (en main, nunca).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  api:
+    name: API (pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12' # la misma de backend/Dockerfile
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Pruebas
+        run: python -m pytest
+
+  sitio:
+    name: Sitio (corpus, tipos y compilación)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      # Las mismas direcciones públicas que usa Cloudflare Pages. No son secretas.
+      PUBLIC_API_URL: https://webjurisprudencial.onrender.com
+      SITE_URL: https://webjurisprudencial.pages.dev
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24' # la misma de frontend/Dockerfile
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+      - name: Validar el corpus
+        run: npm run corpus:validar
+      - name: Revisar tipos
+        run: npm run check
+      - name: Compilar (incluye los hashes de la CSP)
+        run: npm run build

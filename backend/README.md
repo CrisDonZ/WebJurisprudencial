@@ -18,7 +18,7 @@ uvicorn app.main:app --reload     # http://localhost:8000/api/health
 ## Pruebas
 
 ```bash
-pytest              # unitarias (no gastan cupo): chunker, códigos, umbral, validador, API
+pytest              # unitarias (no gastan cupo): chunker, códigos, umbral, validador, API, índice al día
 pytest -m banco     # banco de 22 preguntas contra Gemini real (~2 min, gasta cupo)
 ```
 
@@ -77,6 +77,6 @@ El límite (`RATE_LIMIT`, 10 por minuto) se cuenta por IP. La IP la decide `app/
 
 Si la entrada elegida falta o no es una IP válida, se usa la del socket. La imagen arranca uvicorn con `--no-proxy-headers` para que no reescriba la IP antes. En local, `uvicorn app.main:app --reload` escucha solo en `127.0.0.1`; aun así, uvicorn por defecto confía en `X-Forwarded-For` cuando la petición viene de `127.0.0.1`. Para probar el límite en local como en producción, añade `--no-proxy-headers`. Pruebas: `tests/test_ip_cliente.py`.
 
-## Pendiente para la fase 5 (despliegue)
+## Producción
 
-- `ALLOWED_ORIGINS` con el dominio publicado del sitio.
+Publicada en Render: https://webjurisprudencial.onrender.com/api/health. `ALLOWED_ORIGINS` debe incluir el dominio del sitio (`https://webjurisprudencial.pages.dev`) y `PROXIES_DE_CONFIANZA` debe ser `1`. El resto de la configuración está en el [README principal](../README.md#despliegue-fase-5).
