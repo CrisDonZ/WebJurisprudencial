@@ -3,7 +3,6 @@ import '../styles/global.css';
 import Personajes from '../components/Personajes.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import NavPrincipal from '../components/NavPrincipal.astro';
 import { getCorpus } from '../lib/corpus';
 import { ruta } from '../lib/formato';
 
@@ -18,7 +17,6 @@ interface Props {
 const { titulo, descripcion, fuentes } = Astro.props;
 const { linea } = getCorpus();
 const tituloCompleto = titulo ? `${titulo} · ${linea.titulo_corto}` : linea.titulo_corto;
-const tienePortada = Astro.slots.has('portada');
 const canonica =Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
 <!doctype html>
@@ -29,6 +27,8 @@ const canonica =Astro.site ? new URL(Astro.url.pathname, Astro.site).href : unde
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
     <meta name="color-scheme" content="light dark" />
+    <!-- La barra del navegador en celular, del mismo negro que la cabecera. -->
+    <meta name="theme-color" content="#000000" />
     {canonica && <link rel="canonical" href={canonica} />}
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descripcion} />
@@ -43,9 +43,6 @@ const canonica =Astro.site ? new URL(Astro.url.pathname, Astro.site).href : unde
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <Personajes />
     <Header />
-    <!-- La portada (solo en Inicio) va antes de la barra de navegación, que se monta sobre su borde. -->
-    <slot name="portada" />
-    <NavPrincipal arriba={tienePortada ? 'transparent' : 'var(--negro)'} />
     <main id="contenido" tabindex="-1">
       <slot />
     </main>

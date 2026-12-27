@@ -1,83 +1,58 @@
 ---
 /**
- * Navegación principal (Figma: "Navegación principal"): barra flotante negra
- * que queda montada sobre el borde inferior de la banda oscura de arriba.
- * En celular se vuelve un menú desplegable (sin JavaScript queda abierta).
+ * Navegación principal, dentro de la cabecera negra (Header.astro): enlaces centrados
+ * y Michi Jurídica como botón píldora a la derecha.
+ * En celular se vuelve un menú desplegable (sin JavaScript queda abierto).
  */
 import { NAV } from '../data/sitio';
 import { ruta } from '../lib/formato';
 
-interface Props {
-  /** Color de la banda sobre la que se monta la barra (mitad superior). */
-  arriba?: string;
-}
-
-const { arriba = 'var(--negro)' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const actual = Astro.url.pathname.slice(base.length).replace(/\/$/, '') || '/';
 const etiquetaActual = NAV.find((i) => i.href === actual)?.etiqueta ?? 'Menú';
 ---
-<div class="navwrap" style={`--arriba:${arriba}`}>
-  <nav class="barra" aria-label="Secciones del sitio">
-    <span class="pildora" aria-hidden="true"></span>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal">
-      <span class="barras" aria-hidden="true"></span>
-      <span>{etiquetaActual}</span>
-      <span class="sr-only">: abrir el menú</span>
-    </button>
-    <ul id="menu-principal">
-      {NAV.map((item) => {
-        const destacado = 'destacado' in item && item.destacado;
-        return (
-          <li>
-            <a href={ruta(item.href)} class:list={{ michi: destacado }} aria-current={actual === item.href ? 'page' : undefined}>
-              {destacado && <img src={ruta('/iconos/destello.svg')} width="15" height="15" alt="" />}
-              {item.etiqueta}
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-  </nav>
-</div>
+<nav class="barra" aria-label="Secciones del sitio">
+  <span class="pildora" aria-hidden="true"></span>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal">
+    <span class="barras" aria-hidden="true"></span>
+    <span class="actual">{etiquetaActual}</span>
+    <span class="sr-only">: abrir el menú</span>
+  </button>
+  <ul id="menu-principal">
+    {NAV.map((item) => {
+      const destacado = 'destacado' in item && item.destacado;
+      return (
+        <li class:list={{ cta: destacado }}>
+          <a href={ruta(item.href)} class:list={{ michi: destacado }} aria-current={actual === item.href ? 'page' : undefined}>
+            {destacado && <img src={ruta('/iconos/destello.svg')} width="15" height="15" alt="" />}
+            {item.etiqueta}
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</nav>
 
 <style>
-  .navwrap {
-    position: relative; z-index: 10;
-    padding: 0 var(--gutter);
-    background: linear-gradient(var(--arriba) 50%, transparent 50%);
-    /* La mitad inferior de la barra se monta sobre la primera sección de la página. */
-    margin-bottom: calc(var(--nav-alto) / -2);
-  }
-  .barra {
-    position: relative;
-    max-width: 1232px; margin: 0 auto;
-    background: var(--negro2); border: 1px solid var(--gris-borde); border-radius: 14px;
-    box-shadow: 0 7px 16px rgba(0, 0, 0, 0.23);
-    padding: 0 18px; min-height: var(--nav-alto);
-    display: flex; align-items: center;
-  }
-  ul { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .barra { position: relative; flex: 1 1 auto; display: flex; align-items: center; }
+  ul { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; align-items: center; gap: 4px; }
   a {
     position: relative; z-index: 1;
     display: inline-flex; align-items: center; gap: 8px;
-    min-height: var(--tactil); padding: 0 16px; border-radius: 999px;
-    color: rgba(255, 255, 255, 0.78); text-decoration: none; font: 600 14px var(--font); white-space: nowrap;
-    transition: color 0.15s ease-in;
+    min-height: var(--tactil); padding: 0 18px; border-radius: 999px;
+    color: #e4e1ee; text-decoration: none; font: 600 15px var(--font); white-space: nowrap;
+    transition: color 0.15s ease-in, background-color 0.15s;
   }
-  /* En escritorio los botones caben en la barra de 50 px; en celular conservan los 44 px táctiles. */
-  /* Escritorio: barra compacta, del ancho de sus enlaces y centrada. */
+  /* Escritorio: los enlaces quedan centrados entre la identidad y el botón de Michi. */
   @media (min-width: 901px) {
-    .barra { width: fit-content; padding: 0 6px; border-radius: 999px; }
-    ul { justify-content: center; gap: 2px; }
-    a { min-height: 32px; padding: 0 15px; font-size: 13px; }
-    a.michi { margin-left: 6px; }
+    li:first-child, .cta { margin-inline-start: auto; }
   }
+  @media (min-width: 901px) and (max-width: 1080px) { a { padding: 0 13px; } }
   a:hover, a:focus-visible, a[aria-current='page'] { color: #fff; }
   /* Sin JavaScript (o en celular) la página actual se marca con el mismo fondo de la píldora. */
   :global(html:not(.js)) a[aria-current='page'] { background: rgba(255, 255, 255, 0.16); }
-  a.michi { background: var(--vio); color: #fff; }
-  a.michi:hover { filter: brightness(1.1); }
+  a.michi { padding: 0 22px; background: var(--vio); color: #fff; }
+  a.michi:hover { background: var(--vio-hover); }
   a.michi[aria-current='page'] { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
   .menu-btn { display: none; }
 
@@ -86,7 +61,7 @@ const etiquetaActual = NAV.find((i) => i.href === actual)?.etiqueta ?? 'Menú';
      pequeño rebote, y al salir vuelve. Al cambiar de página arranca desde la anterior. */
   .pildora {
     position: absolute; top: 50%; left: 0; z-index: 0;
-    height: 32px; margin-top: -16px; width: 0;
+    height: 38px; margin-top: -19px; width: 0;
     border-radius: 999px; background: rgba(255, 255, 255, 0.16);
     opacity: 0; pointer-events: none;
     transition: transform 0.35s cubic-bezier(0.3, 1.25, 0.5, 1), width 0.35s cubic-bezier(0.3, 1.25, 0.5, 1), opacity 0.2s ease;
@@ -95,20 +70,34 @@ const etiquetaActual = NAV.find((i) => i.href === actual)?.etiqueta ?? 'Menú';
   @media (prefers-reduced-motion: reduce) { .pildora { transition: opacity 0.2s ease; } }
 
   @media (max-width: 900px) {
-    .barra { padding: 7px 10px; flex-direction: column; align-items: stretch; }
-    ul { flex-wrap: wrap; justify-content: center; }
-
+    ul { flex-wrap: wrap; padding-bottom: 8px; }
+    :global(html.js) .barra { position: static; justify-content: flex-end; }
     :global(html.js) .menu-btn {
-      display: inline-flex; align-items: center; gap: 10px;
-      min-height: var(--tactil); padding: 0 12px; border: 0; border-radius: 8px;
-      background: transparent; color: #fff; font: 600 14px var(--font); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 12px;
+      min-height: var(--tactil); padding: 0 18px; border: 0; border-radius: 999px;
+      background: #1f1f22; color: #fff; font: 600 14px var(--font); cursor: pointer;
     }
-    :global(html.js) ul { display: none; flex-direction: column; align-items: stretch; padding: 4px 0 6px; }
+    /* El menú se abre como un panel negro pegado a la cabecera, con las esquinas de abajo redondeadas. */
+    :global(html.js) ul {
+      display: none; position: absolute; top: 100%; left: 0; right: 0;
+      flex-direction: column; align-items: stretch;
+      max-height: calc(100dvh - var(--cabecera-alto)); overflow-y: auto;
+      padding: 8px var(--gutter) 24px;
+      background: var(--negro); border-radius: 0 0 28px 28px;
+      box-shadow: 0 24px 40px rgba(0, 0, 0, 0.35);
+    }
     :global(html.js) .barra[data-abierto] ul { display: flex; }
-    :global(html.js) a { width: 100%; }
+    :global(html.js) a { width: 100%; min-height: 48px; }
+    :global(html.js) .cta { margin-top: 8px; }
+    :global(html.js) a.michi { justify-content: center; }
     /* En el menú desplegable no hay píldora: la página actual lleva fondo propio. */
     .pildora { display: none; }
-    :global(html.js) a[aria-current='page'] { background: rgba(255, 255, 255, 0.16); }
+    :global(html.js) a[aria-current='page']:not(.michi) { background: rgba(255, 255, 255, 0.16); }
+  }
+  /* En pantallas angostas solo queda el ícono (el nombre sigue disponible para lectores de pantalla). */
+  @media (max-width: 480px) {
+    :global(html.js) .menu-btn { padding: 0 13px; }
+    .actual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
 
   .barras, .barras::before, .barras::after {

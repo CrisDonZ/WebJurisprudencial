@@ -1,6 +1,6 @@
 ---
 /**
- * Banda de color con el título de cada sección y una foto de su tema.
+ * Banda negra con resplandor violeta: título de cada sección y una foto de su tema.
  * Las fotos viven en public/img/ en dos tamaños (<nombre>-640.webp y <nombre>-1200.webp);
  * autores y licencias en public/img/CREDITOS.md.
  */
@@ -21,8 +21,6 @@ export type FotoCabecera = keyof typeof FOTOS;
 interface Props {
   titulo: string;
   texto: string;
-  /** Color de fondo. Si no se pasa, la cabecera usa el morado claro del sitio (--morado-claro). */
-  fondo?: string;
   /** Foto de la cabecera (nombre base en public/img/, sin tamaño ni extensión). */
   imagen: FotoCabecera;
   /** Texto alternativo. Vacío por defecto: la foto es decorativa y el título ya dice de qué va la página. */
@@ -31,11 +29,11 @@ interface Props {
   posicion?: string;
 }
 
-const { titulo, texto, fondo, imagen, alt = '', posicion = '50% 50%' } = Astro.props;
+const { titulo, texto, imagen, alt = '', posicion = '50% 50%' } = Astro.props;
 const [ancho, alto] = FOTOS[imagen];
 const src = (w: number) => ruta(`/img/${imagen}-${w}.webp`);
 ---
-<div class:list={['phead', { blanca: !fondo }]} style={fondo ? `background:${fondo}` : undefined}>
+<div class="phead resplandor oscuro">
   <div class="wrap">
     <div>
       <h1><span class="linea"><span style="--i:1">{titulo}</span></span></h1>
@@ -45,7 +43,7 @@ const src = (w: number) => ruta(`/img/${imagen}-${w}.webp`);
       <img
         src={src(1200)}
         srcset={`${src(640)} 640w, ${src(1200)} 1200w`}
-        sizes="(max-width: 720px) 100vw, 54vw"
+        sizes="(max-width: 720px) 100vw, 50vw"
         alt={alt}
         width={ancho}
         height={alto}

@@ -1,34 +1,37 @@
 ---
 /**
- * Inicio · implementación del diseño de Figma "PaginaJuris"
- * (frame "Quien firma, responde · Landing").
- * Cambios pedidos sobre el diseño: título principal más corto; ilustración
- * del robot y la jueza redibujada en estilo plano y redondeado; los accesos
- * destacados se reemplazaron por un botón circular de la asistente que se
- * expande al pasar el cursor; foto de fondo de la estatua de la justicia.
+ * Inicio. Portada negra con resplandor violeta, titular a la izquierda y tarjeta
+ * translúcida con las cifras de la línea a la derecha; recursos sobre blanco con una
+ * foto de stock; y un panel negro con la estatua de la justicia.
+ * El botón circular de la asistente se expande al pasar el cursor.
  */
 import Base from '../layouts/Base.astro';
-import EscenaVerificacion from '../components/EscenaVerificacion.astro';
-import { resumen } from '../lib/corpus';
+import { getCorpus, resumen } from '../lib/corpus';
 import { ruta } from '../lib/formato';
 
 const r = resumen();
+const { linea } = getCorpus();
+
+/** Cifras de la tarjeta de la portada (salen del corpus). */
+const cifras = [
+  { etiqueta: 'De Colombia', valor: r.nacionales },
+  { etiqueta: 'De otros países', valor: r.extranjeras },
+  { etiqueta: linea.ramas.A.corto, valor: r.porRama.A },
+  { etiqueta: linea.ramas.B.corto, valor: r.porRama.B },
+];
+const foto = (w: number) => ruta(`/img/inicio-revision-${w}.webp`);
 
 /** Título de la portada partido en líneas: cada una se revela por separado (efecto line-reveal). La última va en color de acento. */
 const LINEAS_TITULO = ['Responsabilidad', 'por el uso indebido', 'de la IA en los', 'despachos judiciales'];
 
-/** Figma: "Tarjetas de recursos". */
+/** Tarjetas de recursos. */
 const recursos = [
   { href: '/sentencias', icono: 'sentencias', titulo: 'Sentencias', texto: 'Conoce qué han dicho las cortes colombianas sobre el tema.', accion: 'Ver sentencias' },
   { href: '/juego', icono: 'juego', titulo: 'Juego', texto: '¿Real o inventada? Decide si cada sentencia es auténtica.', accion: 'Empezar el juego' },
 ];
 ---
 <Base descripcion={`Qué han dicho las cortes colombianas sobre jueces y abogados que usan inteligencia artificial sin verificar: ${r.total} decisiones, la línea explicada, una cartilla, un juego y la asistente Michi Jurídica.`}>
-  <section slot="portada" class="portada" aria-labelledby="titulo-portada">
-    <!-- Foto: Sasun Bughdaryan, Unsplash (ver public/img/CREDITOS.md). -->
-    <img class="fondo" src={ruta('/img/justicia.jpg')} alt="" width="1600" height="1067" fetchpriority="high" />
-    <div class="velo" aria-hidden="true"></div>
-
+  <section class="portada resplandor oscuro" aria-labelledby="titulo-portada">
     <div class="presentacion">
       <h1 id="titulo-portada">
         {LINEAS_TITULO.map((linea, i) => (
@@ -45,6 +48,15 @@ const recursos = [
       </div>
     </div>
 
+    <div class="ficha">
+      <h2>Las {r.total} decisiones</h2>
+      <p>Busca por nombre, país o tema, y abre cada tarjeta para leer qué pasó y qué se decidió.</p>
+      <dl>
+        {cifras.map((c) => (<div><dt>{c.etiqueta}</dt><dd>{c.valor}</dd></div>))}
+      </dl>
+      <a class="btn negro" href={ruta('/sentencias')}>Ver sentencias</a>
+    </div>
+
     <a class="asistente" href={ruta('/michi')}>
       <span class="asistente-icono" aria-hidden="true"><img src={ruta('/iconos/destello.svg')} width="15" height="15" alt="" /></span>
       <span class="asistente-texto">Pregunta a nuestra asistente</span>
@@ -52,9 +64,18 @@ const recursos = [
   </section>
 
   <section class="recursos" aria-labelledby="titulo-recursos">
-    <div class="ilustracion">
-      <EscenaVerificacion />
-    </div>
+    <!-- Foto de stock: kaboompics, Pexels (ver public/img/CREDITOS.md). -->
+    <img
+      class="foto"
+      src={foto(1200)}
+      srcset={`${foto(640)} 640w, ${foto(1200)} 1200w`}
+      sizes="(max-width: 1100px) 90vw, 840px"
+      alt="Una mujer revisa con atención un documento en su escritorio, con un portátil, un libro abierto y una estatuilla de la justicia"
+      width="1200"
+      height="800"
+      loading="lazy"
+      decoding="async"
+    />
     <div class="explorar">
       <p class="eyebrow">Explora el proyecto</p>
       <h2 id="titulo-recursos">Recursos de la línea</h2>
@@ -72,66 +93,66 @@ const recursos = [
     </div>
   </section>
 
-  <section class="mensaje" aria-labelledby="titulo-mensaje">
-    <div>
-      <p class="eyebrow">IA y responsabilidad judicial</p>
-      <h2 id="titulo-mensaje">¿Por qué quien firma, responde?</h2>
-      <p>La línea analiza la responsabilidad procesal y disciplinaria por el uso indebido de IA en los despachos judiciales colombianos.</p>
-    </div>
-    <div class="acciones">
-      <a class="btn" href={ruta('/linea')}>Conoce la línea<img src={ruta('/iconos/flecha-blanca.svg')} width="17" height="17" alt="" /></a>
-      <a class="btn alt" href={ruta('/cartilla')}>Ver la cartilla<img class="flecha" src={ruta('/iconos/flecha-oscura.svg')} width="17" height="17" alt="" /></a>
-    </div>
-  </section>
+  <div class="zona-panel">
+    <section class="mensaje panel oscuro" aria-labelledby="titulo-mensaje">
+      <!-- Foto: Sasun Bughdaryan, Unsplash (ver public/img/CREDITOS.md). -->
+      <img class="estatua" src={ruta('/img/justicia.jpg')} alt="" width="1600" height="1067" loading="lazy" decoding="async" />
+      <div class="mensaje-texto">
+        <p class="eyebrow">IA y responsabilidad judicial</p>
+        <h2 id="titulo-mensaje">¿Por qué quien firma, responde?</h2>
+        <p>La línea analiza la responsabilidad procesal y disciplinaria por el uso indebido de IA en los despachos judiciales colombianos.</p>
+        <div class="acciones">
+          <a class="btn" href={ruta('/linea')}>Conoce la línea<img src={ruta('/iconos/flecha-blanca.svg')} width="17" height="17" alt="" /></a>
+          <a class="btn ghost" href={ruta('/cartilla')}>Ver la cartilla<img src={ruta('/iconos/flecha-blanca.svg')} width="17" height="17" alt="" /></a>
+        </div>
+      </div>
+    </section>
+  </div>
 </Base>
 
 <style>
-  /* Ancho útil del diseño: 1248 px (1440 − 2 × 96). */
-  .portada, .recursos, .mensaje {
-    --lado: max(var(--gutter), calc((100% - 1248px) / 2));
-    padding-left: var(--lado);
-    padding-right: var(--lado);
+  .portada, .recursos {
+    padding-inline: max(var(--gutter), calc((100% - var(--ancho-max)) / 2));
   }
 
   /* ---------- Portada ---------- */
   .portada {
-    position: relative; overflow: hidden;
-    background: var(--negro2); color: #fff;
-    min-height: 504px;
-    /* La barra de navegación se monta 29 px sobre el borde inferior. */
-    margin-bottom: calc(var(--nav-alto) / -2);
-    padding-top: 48px; padding-bottom: 64px;
-    display: flex; align-items: center;
+    position: relative; z-index: 1; color: #fff;
+    /* Se monta sobre la sección blanca, que asoma tras las esquinas redondeadas. */
+    margin-bottom: calc(-1 * var(--radio-banda));
+    padding-top: clamp(40px, 6vw, 88px); padding-bottom: 120px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 40px 48px; align-items: center;
   }
-  .fondo { position: absolute; top: 0; right: 0; width: 58.7%; height: 100%; object-fit: cover; object-position: 65% 40%; }
-  .velo {
-    position: absolute; inset: 0;
-    background: linear-gradient(90deg, #171717 0%, #171717 43%, rgba(23, 23, 23, 0.56) 75%, rgba(23, 23, 23, 0.33) 100%);
-  }
-  .presentacion { position: relative; }
-  .presentacion { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
-  h1 { margin: 0; font-size: clamp(26px, 2.9vw, 40px); line-height: 1.02; color: #fff; max-width: 674px; }
-  h1 .acento { color: #a998fb; }
-  .lead { margin: 0; max-width: 620px; font: 400 15px/24px var(--font); color: #dadada; }
-  .lead b { font-weight: 700; }
+  .presentacion { display: flex; flex-direction: column; gap: 28px; align-items: flex-start; }
+  h1 { margin: 0; font-size: clamp(40px, 4vw, 54px); line-height: 1.1; color: #fff; }
+  h1 .acento { color: var(--violeta-claro); }
+  .lead { margin: 0; max-width: 600px; font: 400 18px/28px var(--font); color: #e6e2f4; }
+  .lead b { font-weight: 700; color: #fff; }
   .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 
-  /* Botón de la asistente: círculo en la esquina superior derecha que se
+  /* Tarjeta translúcida con las cifras; cada cifra va en un campo negro. */
+  .ficha { padding: 32px 28px; border-radius: 20px; background: rgba(255, 255, 255, 0.11); }
+  .ficha h2 { margin: 0 0 12px; font-size: 27px; }
+  .ficha p { margin: 0 0 22px; font: 400 16px/24px var(--font); color: #e6e2f4; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 24px; }
+  dl div { padding: 16px 18px; border-radius: 14px; background: var(--negro); }
+  dt { font: 600 14px/20px var(--font); color: #dedaf0; }
+  dd { margin: 6px 0 0; font: 500 36px/1.1 var(--font-display); font-stretch: 125%; letter-spacing: -0.03em; }
+
+  /* Botón de la asistente: círculo en la esquina inferior derecha que se
      expande al pasar el cursor (o al enfocarlo con el teclado). */
   .asistente {
-    position: absolute; top: 20px; right: var(--lado); z-index: 2;
+    position: absolute; bottom: 32px; right: max(var(--gutter), calc((100% - var(--ancho-max)) / 2)); z-index: 2;
     display: flex; align-items: center; flex-direction: row-reverse;
     height: 52px; min-width: 52px; padding: 0; border-radius: 999px;
-    background: var(--vio); color: #fff; text-decoration: none;
-    box-shadow: 0 6px 18px rgba(99, 54, 218, 0.45);
-    transition: box-shadow 0.25s;
+    background: var(--negro); color: #fff; text-decoration: none;
   }
   .asistente-icono { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; position: relative; }
   .asistente-icono img { width: 22px; height: 22px; transition: transform 0.4s; }
   /* Halo que late para llamar la atención. */
   .asistente-icono::after {
     content: ''; position: absolute; inset: 0; border-radius: 50%;
-    box-shadow: 0 0 0 0 rgba(99, 54, 218, 0.6); animation: latido 2.4s ease-out infinite;
+    box-shadow: 0 0 0 0 rgba(185, 168, 255, 0.55); animation: latido 2.4s ease-out infinite;
   }
   .asistente-texto {
     max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0;
@@ -142,15 +163,14 @@ const recursos = [
   .asistente:focus-visible .asistente-texto { max-width: 260px; opacity: 1; padding-left: 20px; }
   .asistente:hover .asistente-icono img,
   .asistente:focus-visible .asistente-icono img { transform: rotate(90deg) scale(1.1); }
-  .asistente:hover { box-shadow: 0 8px 24px rgba(99, 54, 218, 0.6); }
   .asistente:focus-visible { outline-color: #fff; }
   /* En pantallas táctiles no hay "pasar el cursor": el texto se muestra siempre. */
   @media (hover: none) {
     .asistente .asistente-texto { max-width: 260px; opacity: 1; padding-left: 18px; }
   }
   @keyframes latido {
-    0% { box-shadow: 0 0 0 0 rgba(99, 54, 218, 0.6); }
-    70%, 100% { box-shadow: 0 0 0 14px rgba(99, 54, 218, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(185, 168, 255, 0.55); }
+    70%, 100% { box-shadow: 0 0 0 14px rgba(185, 168, 255, 0); }
   }
 
   /* ---------- Recursos ---------- */
@@ -159,62 +179,58 @@ const recursos = [
        light-dark() de su interior (tarjetas, textos, bordes) resuelvan a su versión clara. */
     color-scheme: light;
     background: #ffffff; color: var(--ink);
-    padding-top: 78px; padding-bottom: 63px;
-    display: flex; align-items: center; gap: 56px;
+    /* La portada tapa el primer tramo (--radio-banda). */
+    padding-top: calc(var(--radio-banda) + clamp(56px, 8vw, 112px)); padding-bottom: clamp(56px, 8vw, 112px);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center;
   }
-  .ilustracion { flex: 0 1 520px; background: light-dark(#f0f0f0, #242424); border-radius: 24px; padding: 12px 18px; }
-  .explorar { flex: 1 1 0; display: flex; flex-direction: column; }
-  .explorar h2 { margin: 0 0 10px; font-size: 30px; line-height: 1.05; }
-  .intro { margin: 0 0 18px; font: 400 16px/23px var(--font); color: var(--mut); }
+  .foto { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 68% 50%; border-radius: var(--radio-panel); }
+  .explorar h2 { margin: 0 0 14px; }
+  .intro { margin: 0 0 28px; font: 400 18px/27px var(--font); color: var(--mut); }
   .tarjetas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .tarjeta {
-    display: flex; flex-direction: column; align-items: flex-start; gap: 11px;
-    padding: 18px 19px; border: 1px solid var(--line); border-radius: 19px;
-    background: var(--card); color: var(--ink); text-decoration: none;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
+    padding: 24px; border-radius: 24px;
+    background: var(--soft); color: var(--ink); text-decoration: none;
+    transition: background-color 0.15s;
   }
-  .tarjeta:hover { border-color: #a6a6a6; box-shadow: var(--sh); }
-  .distintivo { display: flex; padding: 9px; border-radius: 11px; background: #eeeeee; }
-  .tarjeta h3 { margin: 0; font: 700 18px/24px var(--font); letter-spacing: 0; }
-  .tarjeta p { margin: 0; max-width: 252px; font: 400 14px/20px var(--font); color: var(--mut); }
-  .accion { display: inline-flex; align-items: center; gap: 7px; font: 700 13px/18px var(--font); }
+  .tarjeta:hover { background: #ebe7f8; }
+  .distintivo { display: flex; padding: 11px; border-radius: 50%; background: #ffffff; }
+  .tarjeta h3 { margin: 8px 0 0; font-size: 20px; font-stretch: 116%; }
+  .tarjeta p { margin: 0; font: 400 15px/22px var(--font); color: var(--mut); }
+  .accion { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 8px; font: 700 14px/20px var(--font); }
 
-  /* ---------- Mensaje de la línea ---------- */
-  .mensaje {
-    background: var(--bg);
-    /* Recursos también es blanco: una línea fina separa los dos bloques. */
-    border-top: 1px solid var(--line);
-    padding-top: 43px; padding-bottom: 43px;
-    display: flex; align-items: center; justify-content: space-between; gap: 24px 40px;
+  /* ---------- Mensaje de la línea (panel negro) ---------- */
+  .zona-panel { padding: clamp(20px, 4vw, 56px) max(16px, calc((100% - 1320px) / 2)); }
+  .mensaje { position: relative; overflow: hidden; padding: clamp(56px, 9vw, 120px) clamp(24px, 7vw, 96px); }
+  .estatua {
+    position: absolute; top: 0; right: 0; width: 56%; height: 100%;
+    object-fit: cover; object-position: 65% 40%;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%); mask-image: linear-gradient(90deg, transparent, #000 55%);
   }
-  .mensaje h2 { margin: 0 0 10px; font-size: 24px; line-height: 1.1; }
-  .mensaje .eyebrow { letter-spacing: 1.35px; }
-  .mensaje p:last-child { margin: 0; max-width: 672px; font: 400 15px/23px var(--font); color: var(--mut); }
-  .mensaje .acciones { flex: none; }
-
-  /* Las flechas oscuras del diseño se aclaran en modo oscuro. */
-  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .flecha { filter: invert(1); } }
-  :root[data-theme='dark'] .flecha { filter: invert(1); }
-  /* …salvo en Recursos, que es blanca en ambos temas. */
-  .recursos .flecha { filter: none !important; }
+  .mensaje-texto { position: relative; max-width: min(560px, 52%); }
+  .mensaje h2 { margin: 0 0 20px; }
+  .mensaje-texto > p:not(.eyebrow) { margin: 0 0 32px; max-width: 460px; font: 400 18px/28px var(--font); color: #dedaf0; }
 
   /* ---------- Responsivo ---------- */
   @media (max-width: 1100px) {
-    .portada { padding-bottom: 72px; }
-    .fondo { width: 100%; opacity: 0.6; }
-    .velo { background: linear-gradient(180deg, rgba(23, 23, 23, 0.92) 0%, rgba(23, 23, 23, 0.8) 60%, #171717 100%); }
-    .recursos { flex-direction: column; align-items: stretch; }
-    .ilustracion { flex: none; max-width: 560px; width: 100%; margin: 0 auto; }
+    .portada, .recursos { grid-template-columns: minmax(0, 1fr); }
+    .ficha { max-width: 600px; }
+    .foto { aspect-ratio: 3 / 2; }
   }
-  @media (max-width: 760px) {
-    .mensaje { flex-direction: column; align-items: flex-start; }
+  @media (max-width: 900px) {
+    /* La estatua pasa arriba del texto y se funde hacia abajo con el negro. */
+    .mensaje { padding-top: 250px; padding-bottom: 40px; }
+    .mensaje-texto { max-width: 560px; }
+    .estatua {
+      width: 100%; height: 270px;
+      -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent); mask-image: linear-gradient(180deg, #000 45%, transparent);
+    }
   }
   @media (max-width: 600px) {
-    .portada { padding-top: 84px; min-height: 0; }
-    .asistente { top: 16px; }
+    /* La línea más larga del título ("despachos judiciales") cabe sin partirse a 360 px. */
+    h1 { font-size: clamp(24px, 8.1vw, 44px); font-stretch: 112%; }
+    .lead { font-size: 17px; line-height: 26px; }
+    .ficha { padding: 26px 20px; }
     .tarjetas { grid-template-columns: 1fr; }
-    .tarjeta p { max-width: none; }
-    .explorar h2 { font-size: 24px; }
-    .ilustracion { padding: 8px; }
   }
 </style>

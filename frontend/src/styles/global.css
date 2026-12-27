@@ -1,31 +1,31 @@
 /* =====================================================================
    Quien firma, responde · estilos globales
-   Sistema visual del diseño de Figma "PaginaJuris". Tipografía (como
-   removebackgroundnoise.app): títulos en Archivo ancha (wdth 125) y en
-   mayúsculas; texto en IBM Plex Sans.
-   bandas negras (#121212 / #171717), grises neutros y acento violeta
-   #6336da. Los colores pastel por sección se conservan en el interior
-   de las páginas.
+   Cabecera y portadas negras con un resplandor violeta que sube desde abajo y
+   esquinas inferiores muy redondeadas; paneles negros con líneas verticales
+   finas; botones en píldora. Tipografía: títulos en Archivo ancha (wdth 125) de
+   peso medio, sin mayúsculas sostenidas; texto en IBM Plex Sans.
+   Acento violeta #6336da. Los colores pastel por sección se conservan en el
+   interior de las páginas.
    Los estilos de cada sección viven en su página o componente.
    ===================================================================== */
 
-/* ---------- Tokens (diseño de Figma; modo oscuro con light-dark()) ---------- */
+/* ---------- Tokens (modo oscuro con light-dark()) ---------- */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#ffffff, #121212);
+  --bg: light-dark(#ffffff, #141416);
   --ink: light-dark(#171717, #efefef);
   --mut: light-dark(#505050, #a3a3a3);
   --line: light-dark(#dddddd, #333333);
-  --soft: light-dark(#f6f6f6, #1c1c1c);
-  --card: light-dark(#ffffff, #1e1e1e);
-  /* Bandas negras del diseño */
-  --negro: #121212;
-  --negro2: #171717;
-  --gris-borde: #6a6a6a;
+  --soft: light-dark(#f5f4f8, #232327);
+  --card: light-dark(#ffffff, #1d1d20);
+  /* Cabecera, portadas, paneles y pie. */
+  --negro: #000000;
   --lila: #d9d0ff;
-  /* Fondo de las cabeceras de La línea, Sentencias, Cartilla y Juego. */
   --morado-claro: #efeaff;
   --vio: #6336da;
+  --vio-hover: #7449e6;
+  /* Violeta claro para acentos y foco sobre negro. */
+  --violeta-claro: #b9a8ff;
   --teal: #2ec4b6;
   --tealD: #13998d;
   --coral: #ff6b6b;
@@ -38,11 +38,16 @@
   --font: 'IBM Plex Sans', system-ui, sans-serif;
   --font-display: 'Archivo', 'Arial Narrow', 'Helvetica Neue', sans-serif;
   --tactil: 44px;
-  /* Alto de la barra de navegación flotante; la mitad se monta sobre la sección de abajo. */
-  --nav-alto: 44px;
+  --cabecera-alto: 76px;
+  /* Redondeo de las portadas y del pie; el de los paneles va un paso por debajo. */
+  --radio-banda: clamp(32px, 4vw, 50px);
+  --radio-panel: clamp(28px, 3.2vw, 40px);
   --gutter: max(5vw, 16px);
   --ancho: 1180px;
+  /* Ancho útil de cabecera, portadas y pie. */
+  --ancho-max: 1248px;
 }
+@media (max-width: 900px) { :root { --cabecera-alto: 64px; } }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
 
@@ -51,7 +56,9 @@
 *::before,
 *::after { box-sizing: border-box; min-width: 0; }
 
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+/* El fondo del documento es negro para que al rebotar el scroll no asome una franja clara
+   por encima de la cabecera; el color de la página lo pone body. */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--cabecera-alto) + 16px); background: var(--negro); }
 
 body {
   margin: 0;
@@ -63,15 +70,15 @@ body {
 
 h1, h2, h3 {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
   text-wrap: balance;
   margin: 0 0 0.45em;
 }
-/* Títulos grandes: Archivo ancha, en mayúsculas y apretada. */
-h1, h2 { font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.025em; line-height: 1.04; hyphens: auto; overflow-wrap: break-word; }
-h2 { font-size: clamp(22px, 2.6vw, 30px); }
+/* Títulos grandes: Archivo ancha de peso medio y apretada. */
+h1, h2 { font-weight: 500; font-stretch: 125%; letter-spacing: -0.035em; line-height: 1.08; hyphens: auto; overflow-wrap: break-word; }
+h2 { font-size: clamp(27px, 3.4vw, 44px); }
 h3 { font-size: 18px; font-weight: 600; }
 p { margin: 0 0 1em; max-width: 68ch; }
 a { color: var(--vioTxt); }
@@ -80,16 +87,37 @@ a { color: var(--vioTxt); }
 [hidden] { display: none !important; }
 
 :focus-visible { outline: 3px solid var(--vio); outline-offset: 2px; }
+.oscuro :focus-visible { outline-color: var(--violeta-claro); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 
 /* ---------- Utilidades ---------- */
-.band { padding: clamp(34px, 5vw, 64px) var(--gutter); }
+.band { padding: clamp(40px, 6vw, 88px) var(--gutter); }
 .wrap { max-width: var(--ancho); margin: 0 auto; }
 .small { font-size: 14.5px; color: var(--mut); }
 .scroll { overflow-x: auto; }
+
+/* Zona negra en ambos temas: los tokens light-dark() de dentro toman su versión oscura. */
+.oscuro { color-scheme: dark; }
+
+/* Resplandor violeta que sube desde el borde inferior, sobre negro. */
+.resplandor {
+  background:
+    radial-gradient(ellipse 78% 74% at 50% 112%, #4a2bcb 0%, #3a209f 26%, rgba(35, 18, 104, 0.75) 54%, rgba(12, 6, 38, 0.35) 78%, transparent 100%),
+    var(--negro);
+  border-radius: 0 0 var(--radio-banda) var(--radio-banda);
+}
+
+/* Panel negro redondeado con líneas verticales finas de fondo. */
+.panel {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px) -1px 0 / calc(100% / 8) 100%,
+    var(--negro);
+  color: #fff; border-radius: var(--radio-panel);
+}
+@media (max-width: 760px) { .panel { background-size: 25% 100%, auto; } }
 
 .sr-only {
   position: absolute !important;
@@ -108,21 +136,23 @@ a { color: var(--vioTxt); }
 .skip-link:focus { top: 10px; }
 
 /* ---------- Botones ---------- */
-/* Botones del diseño: radio 9 px, negrita 14 px, flecha opcional. */
+/* Botones en píldora, negrita 15 px, flecha opcional. */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: var(--tactil); padding: 0 16px; border-radius: 9px;
+  min-height: var(--tactil); padding: 0 24px; border-radius: 999px;
   background: var(--vio); color: #fff;
-  text-decoration: none; font: 700 14px var(--font);
+  text-decoration: none; font: 600 15px var(--font);
   border: 1px solid transparent; cursor: pointer;
-  transition: filter 0.15s, background-color 0.15s;
+  transition: background-color 0.15s, border-color 0.15s;
 }
-.btn:hover { filter: brightness(1.08); }
+.btn:hover { background: var(--vio-hover); }
 .btn.alt { background: var(--card); color: var(--ink); border-color: #a6a6a6; }
-.btn.alt:hover { filter: none; background: var(--soft); }
-/* Variante sobre fondo negro (portada). */
-.btn.ghost { background: transparent; color: #fff; border-color: #a3a3a3; }
-.btn.ghost:hover { filter: none; background: rgba(255, 255, 255, 0.08); }
+.btn.alt:hover { background: var(--soft); }
+/* Variantes sobre fondo negro: contorno y relleno negro (tarjetas translúcidas). */
+.btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.55); }
+.btn.ghost:hover { background: rgba(255, 255, 255, 0.1); }
+.btn.negro { background: var(--negro); color: #fff; }
+.btn.negro:hover { background: #26262b; }
 .btn img { flex: none; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 
@@ -138,30 +168,33 @@ a { color: var(--vioTxt); }
 }
 .chip[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
 
-/* ---------- Cabecera de color de cada página ---------- */
-/* Cabecera de cada página: más alta; arriba suma la mitad de la barra que se le monta encima. */
+/* ---------- Cabecera de cada página ---------- */
+/* Continúa la cabecera negra del sitio; fondo y esquinas en .resplandor. */
 .phead {
-  --phead-abajo: clamp(64px, 8vw, 120px);
+  --phead-abajo: clamp(56px, 7vw, 104px);
   position: relative; overflow: hidden;
-  padding: calc(clamp(64px, 8vw, 120px) + var(--nav-alto) / 2) var(--gutter) var(--phead-abajo);
-  color: var(--tinta);
+  padding: clamp(48px, 7vw, 104px) max(var(--gutter), calc((100% - var(--ancho)) / 2)) var(--phead-abajo);
+  color: #fff;
 }
 /* El texto ocupa la mitad izquierda y queda por encima de la foto. */
-.phead .wrap > div { position: relative; z-index: 1; max-width: min(620px, 50%); }
-.phead h1 { font-size: clamp(22px, 3vw, 34px); margin: 0 0 0.4em; }
-.phead p { margin: 0; font-size: 16px; }
+.phead .wrap > div { position: relative; z-index: 1; max-width: min(640px, 54%); }
+.phead h1 { font-size: clamp(31px, 4.2vw, 54px); margin: 0 0 0.45em; }
+.phead p { margin: 0; max-width: 52ch; font-size: 17px; color: #dedaf0; }
 /* Foto de la cabecera: ocupa toda la altura de la banda, pegada al borde derecho, y se
-   funde con el color de fondo hacia el título (máscara: transparente → opaca). Como va en
+   funde con el negro hacia el título (máscara: transparente → opaca). Como va en
    posición absoluta no reserva espacio ni desplaza nada (sin CLS). */
 .phead-foto {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 54%;
+  position: absolute; top: 0; right: 0; bottom: 0; width: 50%;
   margin: 0; overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 22%, #000 48%);
-  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 22%, #000 48%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.5) 26%, #000 56%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.5) 26%, #000 56%);
 }
 .phead-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* Cabecera por defecto: morado claro, igual en ambos temas (el texto va siempre en tinta oscura). */
-.phead.blanca { background: var(--morado-claro); color: var(--tinta); }
+/* Velo: funde el borde superior de la foto con la cabecera y tiñe el inferior con el resplandor. */
+.phead-foto::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.3) 24%, rgba(0, 0, 0, 0.12) 50%, rgba(58, 32, 159, 0.72) 100%);
+}
 /* Tableta angosta y celular: la foto pasa debajo del texto, a todo el ancho y hasta el borde
    inferior de la banda, fundiéndose hacia arriba con el fondo. */
 @media (max-width: 720px) {
@@ -172,6 +205,7 @@ a { color: var(--vioTxt); }
     -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.6) 30%, #000 60%);
     mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.6) 30%, #000 60%);
   }
+  .phead-foto::after { background: linear-gradient(180deg, transparent 40%, rgba(58, 32, 159, 0.72) 100%); }
 }
 
 /* Entrada de la foto: difuminado (blur → nítido) con un leve fundido de opacidad.
@@ -275,17 +309,17 @@ table.t td:first-child { font-weight: 700; }
    Cada línea es una "ventana" (overflow: hidden) y su texto sube desde abajo.
    Uso: <span class="linea"><span style="--i:1">Texto</span></span> (--i = orden de la línea). */
 @keyframes linea-revelar {
-  from { transform: translateY(110%); }
+  from { transform: translateY(130%); }
   to { transform: translateY(0); }
 }
 .linea {
   display: block; overflow: hidden;
-  /* Holgura para tildes de mayúsculas (Í, É) que sobresalen por arriba. */
-  padding-top: 0.14em; margin-top: -0.14em;
+  /* Holgura para tildes que sobresalen por arriba y para p, g, j por abajo. */
+  padding-block: 0.14em; margin-block: -0.14em;
 }
 .linea > span {
   display: block;
-  transform: translateY(110%);
+  transform: translateY(130%);
   animation: linea-revelar 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   animation-delay: calc(0.15s * var(--i, 1));
 }

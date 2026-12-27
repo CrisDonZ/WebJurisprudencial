@@ -9,3 +9,4 @@
 | `michi-gato-640.webp`, `michi-gato-1200.webp` | Daniil Komov | https://unsplash.com/photos/a-fluffy-orange-cat-lies-next-to-a-laptop-k8NHmD80J6A | Unsplash License (uso libre, sin atribución obligatoria) |
 | `cartilla-paginas-640.webp`, `cartilla-paginas-1200.webp` | Olga Tutunaru | https://unsplash.com/photos/open-book-with-fanned-pages-JMATuFkXeHU | Unsplash License (uso libre, sin atribución obligatoria) |
 | `error-archivo-640.webp`, `error-archivo-1200.webp` | Ilya Semenov | https://unsplash.com/photos/wooden-card-catalog-drawers-with-labels-fCnYbTnJASs | Unsplash License (uso libre, sin atribución obligatoria) |
+| `inicio-revision-640.webp`, `inicio-revision-1200.webp` | kaboompics (perfil @karola-g en Pexels) | https://www.pexels.com/photo/a-woman-reading-documents-while-sitting-at-the-desk-in-the-office-7875863/ | Licencia de Pexels, https://www.pexels.com/license/ (uso libre, sin atribución obligatoria) |
