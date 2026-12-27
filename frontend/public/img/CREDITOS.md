@@ -3,6 +3,7 @@
 | Archivo | Autor | Fuente | Licencia |
 | --- | --- | --- | --- |
 | `justicia.jpg` | Sasun Bughdaryan | https://unsplash.com/photos/statue-of-justice-with-scales-on-dark-background-KRNCAqkk8TE | Unsplash License (uso libre, sin atribución obligatoria) |
+| `compartir.jpg` | Obra derivada de `justicia.jpg` (foto de Sasun Bughdaryan) con texto y resplandor propios del sitio; vista previa al compartir enlaces | https://unsplash.com/photos/statue-of-justice-with-scales-on-dark-background-KRNCAqkk8TE | Unsplash License (uso libre, sin atribución obligatoria) |
 | `linea-biblioteca-640.webp`, `linea-biblioteca-1200.webp` | Giammarco Boscaro | https://unsplash.com/photos/book-lot-on-black-wooden-shelf-zeH-ljawHtg | Unsplash License (uso libre, sin atribución obligatoria) |
 | `sentencias-mazo-640.webp`, `sentencias-mazo-1200.webp` | Sasun Bughdaryan | https://unsplash.com/photos/a-wooden-gavel-rests-on-a-closed-book-NB1dUts3ROU | Unsplash License (uso libre, sin atribución obligatoria) |
 | `juego-lupa-640.webp`, `juego-lupa-1200.webp` | Harshit Suryawanshi | https://unsplash.com/photos/a-magnifying-glass-sitting-on-top-of-an-open-book--LgSTma8GJs | Unsplash License (uso libre, sin atribución obligatoria) |

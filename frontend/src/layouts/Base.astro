@@ -18,6 +18,10 @@ const { titulo, descripcion, fuentes } = Astro.props;
 const { linea } = getCorpus();
 const tituloCompleto = titulo ? `${titulo} · ${linea.titulo_corto}` : linea.titulo_corto;
 const canonica =Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+// Vista previa al compartir: las redes exigen URL absoluta, así que sin SITE_URL se omite.
+const imagenCompartir = Astro.site ? new URL(ruta('/img/compartir.jpg'), Astro.site).href : undefined;
+const altCompartir =
+  'Estatua de la justicia con balanza junto al texto «Quien firma, responde. Responsabilidad por el uso indebido de la IA en los despachos judiciales».';
 ---
 <!doctype html>
 <html lang="es">
@@ -30,9 +34,22 @@ const canonica =Astro.site ? new URL(Astro.url.pathname, Astro.site).href : unde
     <!-- La barra del navegador en celular, del mismo negro que la cabecera. -->
     <meta name="theme-color" content="#000000" />
     {canonica && <link rel="canonical" href={canonica} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={linea.titulo_corto} />
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:locale" content="es_CO" />
+    {canonica && <meta property="og:url" content={canonica} />}
+    {imagenCompartir && (
+      <>
+        <meta property="og:image" content={imagenCompartir} />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={altCompartir} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
     <link rel="icon" type="image/svg+xml" href={ruta('/favicon.svg')} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

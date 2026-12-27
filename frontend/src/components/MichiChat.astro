@@ -10,6 +10,8 @@
  * - Muestra "Pensando…", la respuesta con sus citas numeradas y debajo las fuentes como enlaces
  *   (sentencias → /sentencias#prov-N, normas e hitos → /linea#id…).
  * - Si la API falla o tarda más de 20 s: mensaje y botón "Reintentar".
+ * - Si la API está dormida, la pregunta espera a que arranque (hasta 90 s, ver lib/michi-api.ts) y se
+ *   envía una sola vez; si la espera pasa de 2,5 s, "Pensando…" cambia a "Michi está despertando…".
  * - Al abrir la página, una rueda de carga de 0,6 s antes de mostrar el chat (y de paso
  *   despierta la API, que en el plan gratuito de Render se apaga si nadie la usa).
  */
@@ -45,6 +47,8 @@ const apiUrl = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? 'http://
       <button class="btn" type="submit">Enviar</button>
     </form>
   </section>
+  <!-- Fuera del chat: con aria-busy, el lector de pantalla no anuncia los cambios de dentro. -->
+  <p class="sr-only estado" role="status"></p>
   <div>
     <h2 class="sugg-t">Prueba con estas preguntas</h2>
     <div class="sugg">
@@ -92,7 +96,7 @@ const apiUrl = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? 'http://
   .log :global(.fuentes-t) { display: block; margin-top: 10px; font: 700 12px var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); }
   /* "Pensando…" con tres puntos animados. */
   .log :global(.pensando) { display: inline-flex; align-items: center; gap: 10px; color: var(--mut); }
-  .log :global(.puntos) { display: inline-flex; gap: 4px; }
+  .log :global(.puntos) { flex: none; display: inline-flex; gap: 4px; }
   .log :global(.puntos i) { width: 7px; height: 7px; border-radius: 50%; background: var(--vio); opacity: 0.35; animation: punto 1.2s infinite ease-in-out; }
   .log :global(.puntos i:nth-child(2)) { animation-delay: 0.15s; }
   .log :global(.puntos i:nth-child(3)) { animation-delay: 0.3s; }
@@ -145,6 +149,9 @@ const apiUrl = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? 'http://
 
   /** Duración de la rueda de carga al abrir el chat. */
   const CARGA_MS = 600;
+  /** Espera por el arranque de la API antes de avisar que está despertando. */
+  const AVISO_MS = 2_500;
+  const DESPERTANDO = 'Michi está despertando… La primera pregunta puede tardar cerca de un minuto.';
   const SIN_API = 'Michi Jurídica no está conectada en esta versión del sitio. Mientras tanto, puedes buscar la respuesta en La línea o en Sentencias.';
 
   for (const raiz of document.querySelectorAll<HTMLElement>('[data-michi]')) {
@@ -156,6 +163,7 @@ const apiUrl = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? 'http://
     const enviar = form.querySelector<HTMLButtonElement>('button')!;
     const sugeridas = [...raiz.querySelectorAll<HTMLButtonElement>('.sugg button')];
     const nueva = raiz.querySelector<HTMLButtonElement>('.nueva')!;
+    const estado = raiz.querySelector<HTMLElement>('.estado')!;
     /** Saludo inicial, para volver a él con "Nueva conversación". */
     const saludo = log.firstElementChild!.cloneNode(true);
     // El sitio usa siempre el modo normal (la API conserva también el modo "facil").
@@ -167,10 +175,10 @@ const apiUrl = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? 'http://
     let mensajes: MensajeGuardado[] = [];
 
     // ---------- Rueda de carga ----------
-    if (api) despertar(api);
+    if (api) void despertar(api);
     setTimeout(() => {
       chat.classList.add('listo');
-      chat.setAttribute('aria-busy', 'false');
+      chat.setAttribute('aria-busy', String(ocupado));
     }, CARGA_MS);
 
     function burbuja(clase: string): HTMLElement {
@@ -262,8 +270,20 @@ const apiUrl = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? 'http://
         d.textContent = SIN_API;
         return;
       }
-      d.innerHTML = '<span class="pensando"><span class="puntos" aria-hidden="true"><i></i><i></i><i></i></span>Pensando…</span>';
+      d.innerHTML = '<span class="pensando"><span class="puntos" aria-hidden="true"><i></i><i></i><i></i></span><span class="pensando-txt">Pensando…</span></span>';
       bloquear(true);
+      const texto = d.querySelector<HTMLElement>('.pensando-txt')!;
+      const avisar = (t: string) => {
+        texto.textContent = t;
+        estado.textContent = t;
+        log.scrollTop = log.scrollHeight;
+      };
+      const reloj = setTimeout(() => avisar(DESPERTANDO), AVISO_MS);
+      // Es la misma comprobación que espera preguntarMichi: no hace peticiones de más.
+      void despertar(api).then(() => {
+        clearTimeout(reloj);
+        if (texto.textContent === DESPERTANDO) avisar('Pensando…');
+      });
       try {
         const r = await preguntarMichi(api, { pregunta, modo, historial });
         pintarRespuesta(d, r);
@@ -278,6 +298,7 @@ const apiUrl = import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? 'http://
         const mensaje = e instanceof ErrorMichi ? e.message : 'Algo salió mal al responder.';
         pintarError(d, mensaje, () => responder(pregunta));
       } finally {
+        estado.textContent = '';
         bloquear(false);
         log.scrollTop = log.scrollHeight;
       }
