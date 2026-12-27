@@ -24,7 +24,7 @@ function recargarConCorpus() {
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
-  // URL pública del sitio (fase 5). Ej.: https://quien-firma-responde.pages.dev
+  // URL pública del sitio (fase 5). Ej.: https://webjurisprudencial.pages.dev
   site: process.env.SITE_URL || undefined,
   // Subcarpeta si se publica en GitHub Pages (ej.: /quien-firma-responde). En Cloudflare Pages: "/".
   base: process.env.BASE_PATH || '/',

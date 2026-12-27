@@ -28,7 +28,7 @@ const opciones = [
     <div class="gcard">
       <Icono nombre="lupa" />
       <div>
-        <p class="cite">{citas[0]?.cita}</p>
+        <p class="cite" tabindex="-1">{citas[0]?.cita}</p>
         <p class="ctx">{citas[0]?.contexto}</p>
         <div class="opts" role="group" aria-label="¿Qué pasa con esta cita?">
           {opciones.map((o) => (
@@ -44,10 +44,25 @@ const opciones = [
   </div>
   <div class="end" hidden>
     <Icono nombre="michi" />
-    <p class="sc2"></p>
-    <p class="gmsg"></p>
-    <button type="button" class="btn gagain">Jugar de nuevo</button>
-    <a class="btn alt" href={ruta('/linea')}>Leer la línea</a>
+    <div class="gres" role="group" aria-labelledby="juego-puntaje juego-mensaje" tabindex="-1">
+      <p class="sc2" id="juego-puntaje"></p>
+      <p class="gmsg" id="juego-mensaje"></p>
+    </div>
+    <div class="gacc">
+      <button type="button" class="btn gshare">
+        <svg viewBox="0 0 17 17" width="17" height="17" aria-hidden="true" focusable="false">
+          <path d="M8.5 10.6V2.1M5.3 5.3L8.5 2.1L11.7 5.3M3.5 8.5V14.9H13.5V8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Compartir mi puntaje
+      </button>
+      <button type="button" class="btn alt gagain">Jugar de nuevo</button>
+      <a class="btn alt" href={ruta('/linea')}>Leer la línea</a>
+    </div>
+    <p class="gcop" role="status"></p>
+    <div class="gman" hidden>
+      <label for="juego-texto">No se pudo copiar automáticamente. Copia este texto:</label>
+      <textarea id="juego-texto" rows="4" readonly></textarea>
+    </div>
   </div>
 </div>
 
@@ -59,6 +74,7 @@ const opciones = [
   .gcard { background: var(--card); border-radius: 32px; box-shadow: var(--sh); padding: clamp(20px, 4vw, 34px); display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; }
   .gcard > :global(svg) { width: 76px; height: 76px; padding: 14px; border-radius: 20px; background: var(--lila); }
   .cite { font: 600 clamp(19px, 2.2vw, 23px)/1.35 var(--font); margin: 0 0 8px; }
+  .cite:focus { outline: none; }
   .ctx { color: var(--mut); margin: 0 0 18px; font-size: 16px; }
   .opts { display: grid; gap: 10px; }
   .opts button { min-height: 52px; text-align: left; padding: 10px 18px; border-radius: 18px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: 500 16px var(--font); cursor: pointer; display: flex; gap: 12px; align-items: center; }
@@ -70,11 +86,21 @@ const opciones = [
   .fb { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--soft); }
   .fb p { margin: 0 0 10px; }
   .end { text-align: center; }
-  .end .btn { margin: 0 4px 8px; }
+  .gres:focus { outline: none; }
+  .gacc { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  /* Alto reservado: el aviso de copiado no mueve la página. */
+  .gcop { min-height: 1.6em; margin: 12px auto 0; font-weight: 600; color: var(--vioTxt); }
+  .gman { max-width: 520px; margin: 0 auto; text-align: left; }
+  .gman label { display: block; margin-bottom: 8px; font-weight: 600; }
+  .gman textarea { display: block; width: 100%; padding: 12px 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font: 16px/1.5 var(--font); resize: vertical; }
   .end > :global(svg) { width: 140px; height: 180px; }
   .sc2 { font: 700 52px/1 var(--font); margin: 6px 0; max-width: none; }
   .gmsg { margin: 0 auto 18px; }
-  @media (max-width: 560px) { .gcard { grid-template-columns: 1fr; } .gcard > :global(svg) { display: none; } }
+  @media (max-width: 560px) {
+    .gcard { grid-template-columns: 1fr; }
+    .gcard > :global(svg) { display: none; }
+    .gacc { flex-direction: column; }
+  }
 </style>
 
 <script>
@@ -89,8 +115,14 @@ const opciones = [
     const retro = $<HTMLElement>('.fb');
     const siguiente = $<HTMLButtonElement>('.gnext');
     const barra = $<HTMLElement>('.prog');
+    const copiado = $<HTMLElement>('.gcop');
+    const manual = $<HTMLElement>('.gman');
+    const campo = $<HTMLTextAreaElement>('.gman textarea');
     let i = 0;
     let puntos = 0;
+    /** Número de partida: un "compartir" que termina tarde no escribe en la partida siguiente. */
+    let partida = 0;
+    let compartiendo = false;
 
     const textoPuntos = () => `${puntos} ${puntos === 1 ? 'punto' : 'puntos'}`;
 
@@ -139,15 +171,70 @@ const opciones = [
         ratio >= 0.9 ? 'Tienes ojo de magistrada: ninguna cita falsa pasa por tu escritorio.'
         : ratio >= 0.6 ? 'Vas bien. Recuerda: aunque la sentencia exista, hay que leer qué dice.'
         : 'Revisar antes de firmar se aprende. Lee la cartilla y vuelve a intentarlo.';
-      $<HTMLButtonElement>('.gagain').focus();
+      // El foco va al resultado para que el lector de pantalla lo lea; el siguiente Tab llega a "Compartir".
+      $<HTMLElement>('.gres').focus();
+    });
+
+    function limpiarCompartir() {
+      copiado.textContent = '';
+      manual.hidden = true;
+    }
+
+    /** Menú de compartir del sistema; si no hay o falla, portapapeles; si tampoco, un campo para copiar a mano. */
+    async function compartir() {
+      const estaPartida = partida;
+      const text = `Acerté ${puntos} de ${citas.length} en «¿Real o inventada?». ¿Reconoces una sentencia inventada por la IA?`;
+      const url = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ?? location.origin + location.pathname;
+      limpiarCompartir();
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ text, url });
+          return;
+        } catch (e) {
+          // Cerrar el menú sin compartir no es un error.
+          if ((e as Error).name === 'AbortError') return;
+        }
+      }
+      let copio = true;
+      try {
+        await navigator.clipboard.writeText(`${text} ${url}`);
+      } catch {
+        copio = false;
+      }
+      if (estaPartida !== partida) return;
+      if (copio) {
+        copiado.textContent = '¡Copiado!';
+        return;
+      }
+      campo.value = `${text} ${url}`;
+      manual.hidden = false;
+      campo.focus();
+      campo.select();
+    }
+
+    $<HTMLButtonElement>('.gshare').addEventListener('click', async () => {
+      if (compartiendo) return;
+      compartiendo = true;
+      const estaPartida = partida;
+      try {
+        await compartir();
+      } finally {
+        // Un menú de una partida anterior que se cierra tarde no desbloquea el de la actual.
+        if (estaPartida === partida) compartiendo = false;
+      }
     });
 
     $<HTMLButtonElement>('.gagain').addEventListener('click', () => {
       i = 0;
       puntos = 0;
+      partida++;
+      compartiendo = false;
+      limpiarCompartir();
       fin.hidden = true;
       play.hidden = false;
       mostrar();
+      // El botón pulsado ya no se ve: el foco pasa a la primera cita.
+      $<HTMLElement>('.cite').focus();
     });
   }
 </script>
